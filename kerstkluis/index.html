@@ -134,15 +134,29 @@ body.oncover header,body.oncover main{display:none}
 .cover-in{position:relative;height:100%;width:min(100%,calc(100dvh*9/16));overflow:hidden;box-shadow:0 0 60px #000}
 .cover img{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer;animation:kb 24s ease-in-out infinite alternate}
 @keyframes kb{to{transform:scale(1.06)}}
-.cover-voet{position:absolute;left:0;right:0;bottom:0;padding:70px 22px max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0d0805d9 50%);text-align:center}
+.cover-voet{position:absolute;left:0;right:0;bottom:0;padding:90px 22px calc(max(16px,env(safe-area-inset-bottom)) + 11vh);background:linear-gradient(transparent,#0d0805cc 45%,#0d0805e6);text-align:center}
 .cover .go{max-width:420px;animation:pop .6s .6s both}
 .voor{margin:0 0 2px;color:#f1e4c6;font:italic 24px/1.2 'EB Garamond',Georgia,serif;text-shadow:0 2px 8px #000}
-.cover.opening img{animation:none;transform:scale(2.6);opacity:0;transition:transform 1.1s cubic-bezier(.55,0,.8,.3),opacity 1.1s ease-in}
+.cover.opening img{animation:none;transform-origin:34% 46%;transform:scale(3.4);opacity:0;transition:transform 1.1s cubic-bezier(.55,0,.8,.3),opacity 1.1s ease-in}
 .cover.opening .cover-voet{opacity:0;transition:opacity .25s}
-.brief{text-align:left;margin-top:44px;animation-delay:.1s}
+.brief{text-align:left;margin-top:58px;animation-delay:.1s}
+.brief>.seal{width:104px;height:104px;top:-54px;margin-left:-52px;filter:drop-shadow(0 6px 8px #0008)}
 .brief h2{text-align:left;font-size:clamp(28px,8vw,36px)}.brief h2::after{margin:8px 0 0}
 .brief p{font-size:19px}
 .sign{margin-top:18px;text-align:right}
+.scene{position:relative;margin:-30px -26px 16px;overflow:hidden;border-radius:4px 4px 0 0;background:#120c07}
+@media(max-width:600px){.scene{margin:-24px -18px 14px}}
+.scene img{display:block;width:100%;height:min(66vh,620px);object-fit:cover;object-position:center 38%;animation:kb 24s ease-in-out infinite alternate}
+.scene .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 20px 14px;background:linear-gradient(transparent,#0d0805e0)}
+.scene .room{color:#e4c47c;border-color:#e4c47c66}
+.scene h2{color:#f6ead0;text-shadow:0 2px 12px #000;margin:6px 0 0}
+main:has(.scene) .nav{position:absolute;top:12px;left:12px;right:12px;z-index:2;margin:0}
+main:has(.scene) .nav button{background:#0d0805a6;color:#f1e4c6;border:1px solid #f1e4c640;backdrop-filter:blur(4px)}
+.slot{text-align:center;margin-top:14px}
+.dials{display:flex;justify-content:center;gap:10px;margin:6px 0 4px}
+.dial{width:58px;height:70px;padding:0;text-align:center;font:600 34px/1 'EB Garamond',Georgia,serif;color:#3b2a12;text-transform:uppercase;border-radius:10px;border:2px solid #8a6a2c;
+ background:linear-gradient(#f3dc9a,#c9a050 45%,#a67c32 55%,#e2c27a);box-shadow:inset 0 3px 6px #fff8,inset 0 -4px 8px #5a3e1a80,0 4px 8px #3b2a1a55;caret-color:#3b2a12}
+.dial:focus{outline:3px solid var(--red);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -241,6 +255,8 @@ function found(sym,intro,next,to){
 function reward(sym,intro,next,to){sfx('gevonden');$('out').innerHTML=found(sym,intro,next);$('next').onclick=()=>go(to);$('out').scrollIntoView({behavior:'smooth',block:'center'})}
 const man=n=>`<svg viewBox="0 0 44 50" aria-hidden="true"><g fill="#b8682f"><circle cx="22" cy="10" r="9"/><rect x="13" y="16" width="18" height="20" rx="7"/><rect x="2" y="19" width="40" height="9" rx="4.5"/><rect x="11" y="30" width="9" height="19" rx="4.5" transform="rotate(14 15 32)"/><rect x="24" y="30" width="9" height="19" rx="4.5" transform="rotate(-14 29 32)"/></g><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M18 13q4 3 8 0M5 21v5M39 21v5"/></g><circle cx="18.5" cy="8" r="1.4" fill="#fff"/><circle cx="25.5" cy="8" r="1.4" fill="#fff"/><text x="22" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Georgia,serif">${n}</text></svg>`;
 
+const scene=(img,alt,label,title)=>`<div class="scene"><img src="beelden/${img}.webp" alt="${alt}"><div class="cap"><p class="room">${label}</p><h2>${title}</h2></div></div>`;
+
 const R={
 intro(){
   if(!opened){
@@ -265,13 +281,17 @@ intro(){
 },
 
 deur(){
-  const h=hints(['Het wachtwoord staat niet in deze app, maar op je papieren kerstkaart.',`Kijk heel goed naar de tekening. Zie je ergens losse letters? Het woord heeft ${C.woord.length} letters.`],'de voordeur');
-  app.innerHTML=`<p class="room">Aankomst · De voordeur</p><h2>Op slot!</h2>
-  <p>Aan de voordeur hangt een krans met een klein slotje. Er staat op: <i>"Alleen wie de kaart goed bekijkt, mag naar binnen."</i></p>
-  <form id="f"><input type="text" id="in" placeholder="Typ het wachtwoord" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go">Deur openen</button></form>
+  const h=hints(['Het wachtwoord staat niet in deze app, maar op je papieren kerstkaart.','Kijk eens goed naar de krans. Wat hangt er helemaal bovenaan, en wat schijnt er in het raam? Zoek dat ook op je kaart.',`Bij de tekening op je kaart staan losse letters. Samen vormen ze het woord dat bij de krans hoort. Het heeft ${C.woord.length} letters.`],'de voordeur');
+  const n=C.woord.length;
+  app.innerHTML=`${scene('voordeur','Een groene voordeur in de sneeuw, met een kerstkrans met een gouden ster en een koperen hangslot','Aankomst · De voordeur','Op slot!')}
+  <p>Je staat voor de deur van het huis. Aan de krans hangt een koperen hangslot met ${n} letterschijfjes. Op een klein labeltje staat: <i>"Alleen wie de kaart goed bekijkt, mag naar binnen."</i></p>
+  <form id="f" class="slot"><div class="dials" role="group" aria-label="Wachtwoord, ${n} letters">${Array.from({length:n},(_,i)=>`<input class="dial" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Letter ${i+1}">`).join('')}</div><button class="go">Deur openen</button></form>
   <div class="msg" id="msg"></div>${h.html}`;
   h.bind();
-  $('f').onsubmit=e=>{e.preventDefault();const v=$('in');if(norm(v.value)===norm(C.woord))go(2);else wrong(v,'Nee, de deur blijft dicht…')};
+  const ds=[...document.querySelectorAll('.dial')];
+  ds.forEach((d,i)=>{d.oninput=()=>{d.value=d.value.slice(-1).toUpperCase();if(d.value&&ds[i+1])ds[i+1].focus()};
+    d.onkeydown=ev=>{if(ev.key==='Backspace'&&!d.value&&ds[i-1]){ds[i-1].focus();ds[i-1].value='';ev.preventDefault()}}});
+  $('f').onsubmit=e=>{e.preventDefault();const v=ds.map(d=>d.value).join('');if(norm(v)===norm(C.woord))go(2);else wrong($('f').querySelector('.dials'),v.length<n?`Vul alle ${n} letters in.`:'Nee, de deur blijft dicht…')};
 },
 
 boom(){
