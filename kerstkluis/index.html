@@ -311,7 +311,10 @@ const seal=k=>`<img class="seal" src="beelden/${SF[k]}.webp" alt="">`;
 // ---- video en geluid ----
 const MEDIA='media/',known={};
 async function has(f){if(!f)return false;if(f in known)return known[f];try{const r=await fetch(MEDIA+f,{method:'HEAD'});known[f]=r.ok}catch(e){known[f]=false}return known[f]}
-const vid=(f,auto)=>`<video controls playsinline preload="metadata" ${auto?'autoplay':''} src="${MEDIA+esc(f)}"></video>`;
+const POSTER={'intro.mp4':'intro-poster.jpg','brief.mp4':'brief-poster.jpg'};
+const vid=(f,auto)=>`<video controls playsinline preload="${auto?'auto':'metadata'}" ${auto?'autoplay':''} ${POSTER[f]?`poster="${MEDIA+POSTER[f]}"`:''} src="${MEDIA+esc(f)}"></video>`;
+// laad de volgende video alvast, zodat er geen zwart gat komt
+const vooruit={};function voorladen(f){if(!f||vooruit[f])return;has(f).then(ok=>{if(!ok)return;const v=document.createElement('video');v.preload='auto';v.muted=true;v.playsInline=true;v.src=MEDIA+f;v.load();vooruit[f]=v;if(POSTER[f])new Image().src=MEDIA+POSTER[f]})}
 async function putVideo(id,f){if(await has(f)){const el=$(id);if(el)el.innerHTML=vid(f)}}
 let mus=null,musOn=S.mus!==false,busy=0,opened=false;
 async function initMusic(){if(!await has(C.geluid.muziek))return;mus=new Audio(MEDIA+C.geluid.muziek);mus.loop=true;mus.volume=.3;
@@ -345,8 +348,9 @@ async function interlude(f,done){
   const vorige=document.querySelector('.tussen');
   const d=document.createElement('div');d.className='tussen';if(vorige)d.style.animation='none';
   d.innerHTML=`${vid(f,true)}<button class="ghost" id="skip">Overslaan ›</button>`;document.body.appendChild(d);
-  if(vorige)vorige.remove();
   const v=d.querySelector('video');v.removeAttribute('controls');
+  if(vorige){d.style.opacity='0';let klaar=false;const wissel=()=>{if(klaar)return;klaar=true;d.style.opacity='';vorige.remove()};
+    v.addEventListener('playing',wissel,{once:true});setTimeout(wissel,2500)}
   let gone=false;const end=()=>{if(gone)return;gone=true;v.pause();done();const weg=()=>{if(laden>0)return setTimeout(weg,100);d.remove()};setTimeout(weg,700)};
   v.onended=end;d.querySelector('#skip').onclick=end;v.play().catch(()=>{v.setAttribute('controls','')});
 }
@@ -386,7 +390,7 @@ intro(){
     const open=()=>{if(opened)return;opened=true;
       const weg=()=>{c.remove();document.body.classList.remove('oncover')};
       if(S.start){weg();go(Math.max(1,S.max||0))}
-      else{interlude(C.video.intro,()=>interlude(C.video.brief,()=>{render();sync()}));setTimeout(weg,400)}};
+      else{interlude(C.video.intro,()=>interlude(C.video.brief,()=>{render();sync()}));voorladen(C.video.brief);setTimeout(weg,400)}};
     $('open').onclick=open;c.querySelector('img').onclick=open;
     if($('opnieuw'))$('opnieuw').onclick=()=>{if(!confirm('Opnieuw beginnen? Je voortgang in dit spel gaat dan verloren.'))return;S={step:0,max:0,start:0,end:0,hints:0,got:{}};save();c.remove();R.intro()};
     return;
@@ -394,7 +398,7 @@ intro(){
   app.innerHTML=`<div class="letter brief">${seal('ster')}
   <p style="text-align:center;margin:0"><span class="stamp">Noordpool Postkantoor<br>Afdeling Kerstpost</span></p>
   <h2>Beste kluiskraker in spe,</h2>
-  <p>Dit pakket is voor jou. Wat erin zit? Dat verklappen we niet. Zelfs de rendieren weten het niet, en die kletsen anders overal over. We bewaren het achter slot en grendel in onze oude kluis.</p>
+  <p>We hebben een pakket voor jou. Wat erin zit? Dat verklappen we niet. Zelfs de rendieren weten het niet, en die kletsen anders overal over. We bewaren het achter slot en grendel in onze oude kluis.</p>
   <p>De code van de kluis hebben we in vier verzegelde briefjes door het huis verstopt. Vind ze alle vier, en de kluis gaat open.</p>
   <p class="lead">Houd je kerstkaart bij de hand, die heb je nodig! Reken op een half uurtje puzzelen. Kom je vast te zitten, dan helpen onze hints je verder.</p>
   <p class="sign">Met warme groet,<br><i>Postmeester Gijs Sneeuwberg</i></p></div>
