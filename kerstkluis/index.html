@@ -231,6 +231,7 @@ body.oncover header,body.oncover main{display:none}
 @keyframes kb{to{transform:scale(1.06)}}
 .cover-voet{position:absolute;left:0;right:0;bottom:0;padding:90px 22px calc(max(16px,env(safe-area-inset-bottom)) + 11vh);background:linear-gradient(transparent,#0d0805cc 45%,#0d0805e6);text-align:center}
 .cover .go{max-width:420px;animation:pop .6s .6s both}
+.cover .opnieuw{display:block;margin:14px auto 0;background:none;border:0;color:#f1e4c6;font:italic 16px/1.3 var(--body,Georgia,serif);text-decoration:underline;text-underline-offset:3px;opacity:.85;cursor:pointer;padding:6px 10px}
 .voor{margin:0 0 2px;color:#f1e4c6;font:italic 24px/1.2 'EB Garamond',Georgia,serif;text-shadow:0 2px 8px #000}
 .cover.opening img{animation:none;transform-origin:34% 46%;transform:scale(3.4);opacity:0;transition:transform 1.1s cubic-bezier(.55,0,.8,.3),opacity 1.1s ease-in}
 .cover.opening .cover-voet{opacity:0;transition:opacity .25s}
@@ -380,13 +381,15 @@ intro(){
     document.body.classList.add('oncover');app.innerHTML='';
     const c=document.createElement('div');c.className='cover';c.id='cover';
     c.innerHTML=`<div class="cover-in"><img src="beelden/cover.webp" alt="Een kerstpakket van het Noordpool Postkantoor op een oud bureau, met postzegels, lakzegels, een loep en een sleutel">
-      <div class="cover-voet"><button class="go" id="open">${S.start?'Verder spelen':'Er is post voor je'}</button></div></div>`;
+      <div class="cover-voet"><button class="go" id="open">${S.start?'Verder spelen':'Er is post voor je'}</button>${S.start?'<button class="opnieuw" id="opnieuw">of begin opnieuw</button>':''}</div></div>`;
     document.body.appendChild(c);
     const open=()=>{if(opened)return;opened=true;
       const weg=()=>{c.remove();document.body.classList.remove('oncover')};
       if(S.start){weg();go(Math.max(1,S.max||0))}
       else{interlude(C.video.intro,()=>interlude(C.video.brief,()=>{render();sync()}));setTimeout(weg,400)}};
-    $('open').onclick=open;c.querySelector('img').onclick=open;return;
+    $('open').onclick=open;c.querySelector('img').onclick=open;
+    if($('opnieuw'))$('opnieuw').onclick=()=>{if(!confirm('Opnieuw beginnen? Je voortgang in dit spel gaat dan verloren.'))return;S={step:0,max:0,start:0,end:0,hints:0,got:{}};save();c.remove();R.intro()};
+    return;
   }
   app.innerHTML=`<div class="letter brief">${seal('ster')}
   <p style="text-align:center;margin:0"><span class="stamp">Noordpool Postkantoor<br>Afdeling Kerstpost</span></p>
@@ -620,7 +623,7 @@ function playMorse(word){
   timers.push(setTimeout(()=>{if(playing)playMorse(word)},total));
 }
 
-function render(){dots();R[steps[S.step]||'intro']();
+function render(){dots();if(!opened)return R.intro();R[steps[S.step]||'intro']();
   if(S.step>=1&&S.step<=6){
     app.insertAdjacentHTML('afterbegin',`<nav class="nav"><button class="ghost" id="back">‹ Vorige</button>${S.step<(S.max||0)?'<button class="ghost" id="fwd">Volgende ›</button>':''}</nav>`);
     $('back').onclick=()=>go(S.step-1);
