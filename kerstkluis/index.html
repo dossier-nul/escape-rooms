@@ -19,9 +19,15 @@ header b{font:400 26px/1 var(--disp);letter-spacing:.02em}
 #dots{display:flex;gap:6px}
 #dots i{width:10px;height:10px;border-radius:50%;background:#f1e4c62e;border:1px solid #f1e4c640}
 #dots i.on{background:var(--gold2);box-shadow:0 0 8px #e4c47c99}
-main{position:relative;z-index:1;max-width:560px;margin:4px auto 40px;padding:30px 26px 36px;border-radius:4px;
- background:url(beelden/papier.webp) center/100% 100% no-repeat,var(--paper);
- box-shadow:0 24px 60px #000c;outline:1.5px solid #9a7a3c55;outline-offset:-14px}
+main{position:relative;z-index:1;max-width:560px;margin:4px auto 40px;padding:30px 26px 36px;overflow:clip;
+ border-radius:26px 20px 30px 22px/22px 30px 20px 28px;
+ background:radial-gradient(ellipse 120% 90% at 50% 45%,transparent 55%,#a0702f30 80%,#6b451c70 100%),url(beelden/papier.webp) center/100% 100% no-repeat,var(--paper);
+ box-shadow:0 24px 60px #000c,inset 0 0 0 1px #7a5a2a40,inset 0 0 26px #6b451c55;outline:1.5px solid #9a7a3c44;outline-offset:-14px}
+.verhaal{margin:4px 0 10px}
+.verhaal::first-letter{float:left;font:400 2.55em/.9 var(--disp);color:var(--red);padding:4px 6px 0 0;margin-bottom:-4px}
+.taak{position:relative;margin:20px 0 8px;padding:16px 16px 12px;border-radius:14px;background:#fffaf08c;border:1.5px dashed #9a7a3c80}
+.taak::before{content:"Je opdracht";position:absolute;top:-11px;left:14px;padding:0 8px;background:#efe0bd;border-radius:6px;color:var(--green);font:400 14px/22px var(--disp);letter-spacing:.08em}
+.taak p{margin:0}
 @media(max-width:600px){main{margin:4px 10px 32px;padding:24px 18px 30px}}
 h1{font:400 clamp(38px,10vw,50px)/1.05 var(--disp);margin:14px 0 8px;color:var(--red)}
 h2{font:400 clamp(32px,9vw,42px)/1.05 var(--disp);margin:6px 0 6px;color:var(--red)}
@@ -44,11 +50,11 @@ button:disabled{opacity:.45;cursor:default}
 .row>*{flex:1 1 auto}
 input[type=text]{font:400 24px/1 var(--disp);width:100%;padding:14px 16px;border-radius:10px;border:2px solid #9a7a3c;background:#fffaf0;color:var(--ink);text-align:center;letter-spacing:.14em;text-transform:uppercase;margin-top:12px;box-shadow:inset 0 2px 4px #5a3e1a22}
 input::placeholder{color:#a8977a;letter-spacing:0;text-transform:none}
-.hint{background:var(--card);border-left:4px solid var(--gold);border-radius:4px;padding:10px 14px;margin-top:10px;font-size:17px;box-shadow:0 2px 6px #5a3e1a22}
+.hint{background:var(--card);border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:17px;box-shadow:0 2px 6px #5a3e1a22}
 .msg{min-height:26px;margin-top:8px;color:var(--red);font-style:italic;text-align:center}
 .shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.paper,.found,.res,.log div{background:var(--card) repeating-linear-gradient(transparent 0 27px,#c9b48a40 27px 28px);color:var(--ink);border:1px solid #dcc79c;border-radius:4px;box-shadow:0 6px 14px #5a3e1a2e}
+.paper,.found,.res,.log div{background:var(--card) repeating-linear-gradient(transparent 0 27px,#c9b48a40 27px 28px);color:var(--ink);border:1px solid #dcc79c;border-radius:12px;box-shadow:0 6px 14px #5a3e1a2e}
 .paper{padding:14px 16px;margin-top:12px}
 .found{padding:20px 18px;margin-top:18px;text-align:center;animation:pop .45s ease-out;transform:rotate(-1deg)}
 .found .big{display:flex;align-items:center;justify-content:center;gap:14px;font:600 64px/1 'EB Garamond',Georgia,serif;font-variant-numeric:lining-nums;color:var(--red);margin:6px 0}
@@ -141,7 +147,7 @@ details summary{font-family:var(--disp);letter-spacing:.03em}
 .gift{width:min(70%,240px);display:block;margin:40px auto 0;overflow:visible}
 .gift .lid{transform-origin:50% 100%;animation:lid 1.2s .3s ease-out forwards}
 @keyframes lid{to{transform:translateY(-60px) rotate(-14deg)}}
-.letter{position:relative;background:var(--card) repeating-linear-gradient(transparent 0 27px,#c9b48a40 27px 28px);color:var(--ink);border:1px solid #dcc79c;border-radius:4px;padding:46px 22px 24px;margin-top:-8px;text-align:center;animation:pop .6s 1s both;box-shadow:0 12px 30px #5a3e1a55}
+.letter{position:relative;background:var(--card) repeating-linear-gradient(transparent 0 27px,#c9b48a40 27px 28px);color:var(--ink);border:1px solid #dcc79c;border-radius:16px;padding:46px 22px 24px;margin-top:-8px;text-align:center;animation:pop .6s 1s both;box-shadow:0 12px 30px #5a3e1a55}
 .letter>.seal{position:absolute;top:-38px;left:50%;margin-left:-38px;width:76px;height:76px}
 .letter h2{margin-top:0}.letter h2::after{margin:8px auto 0}
 .letter p{font-size:20px}
@@ -166,7 +172,7 @@ body.oncover header,body.oncover main{display:none}
 .brief h2{text-align:left;font-size:clamp(28px,8vw,36px)}.brief h2::after{margin:8px 0 0}
 .brief p{font-size:19px}
 .sign{margin-top:18px;text-align:right}
-.scene{position:relative;margin:-30px -26px 16px;overflow:hidden;border-radius:4px 4px 0 0;background:#120c07}
+.scene{position:relative;margin:-30px -26px 16px;overflow:hidden;border-radius:0;background:#120c07}
 @media(max-width:600px){.scene{margin:-24px -18px 14px}}
 .scene img{display:block;width:100%;height:min(66vh,620px);object-fit:cover;object-position:center 38%;animation:kb 24s ease-in-out infinite alternate}
 .scene .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 20px 14px;background:linear-gradient(transparent,#0d0805e0)}
@@ -317,7 +323,8 @@ deur(){
   const h=hints(['Het wachtwoord staat niet in deze app, maar op je papieren kerstkaart.','Kijk eens goed naar de krans. Wat hangt er helemaal bovenaan, en wat schijnt er in het raam? Staat dat ook op je kaart?',`Lees het rijmpje op je kaart nog eens, maar dan alleen de eerste letter van elke regel, van boven naar beneden. Samen vormen ze een woord van ${C.woord.length} letters.`],'de voordeur');
   const n=C.woord.length;
   app.innerHTML=`${scene('voordeur','De voordeur van het Noordpool Postkantoor in de sneeuw, met een kerstkrans met een gouden ster en een koperen hangslot','Aankomst · De voordeur','Op slot!')}
-  <p>Je staat voor de deur van het Noordpool Postkantoor. Aan de krans hangt een koperen hangslot met ${n} letterschijfjes. Op een klein labeltje staat: <i>"Alleen wie de kaart goed bekijkt, mag naar binnen."</i></p>
+  <p class="verhaal">Je staat voor de deur van het Noordpool Postkantoor. Aan de krans hangt een koperen hangslot. Op een klein labeltje staat: <i>“Alleen wie de kaart goed bekijkt, mag naar binnen.”</i></p>
+  <div class="taak"><p>Het slot heeft ${n} letterschijfjes. Vul het wachtwoord in en open de deur.</p></div>
   <form id="f" class="slot"><div class="dials" role="group" aria-label="Wachtwoord, ${n} letters">${Array.from({length:n},(_,i)=>`<input class="dial" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Letter ${i+1}">`).join('')}</div><button class="go">Deur openen</button></form>
   <div class="msg" id="msg"></div>${h.html}`;
   h.bind();
@@ -333,7 +340,8 @@ boom(){
   const done=()=>st.every(x=>x);
   const h=hints(['Tik je op een lampje, dan wisselen ook de lampjes erboven, eronder, links en rechts mee.','Werk rij voor rij: is er in de bovenste rij een lampje uit, tik dan op het lampje er recht onder. Doe zo rij voor rij. Blijven er onderaan lampjes uit? Onthoud welke, begin opnieuw en probeer andere tikken in de bovenste rij.'],'de kerstboom');
   app.innerHTML=`${scene('woonkamer','De woonkamer van het postkantoor: een kerstboom met donkere lichtjes bij de haard, een leren stoel en postvakjes vol brieven. Bij de piek zit een opgerold briefje.','Dossier I · De woonkamer','De lichtjes')}
-  <p>Je stapt de warme woonkamer van het postkantoor binnen. Het vuur knettert, maar de kerstboom is donker. Bij de piek zie je iets opgerolds zitten… Het oude lichtsnoer met zestien glazen lampjes is in de war: tik je op een lampje, dan springen de lampjes eromheen ook om. Laat <b>alle lampjes tegelijk</b> branden.</p>
+  <p class="verhaal">Je stapt de warme woonkamer van het postkantoor binnen. Het vuur knettert, maar de kerstboom is donker. Bij de piek zie je iets opgerolds zitten…</p>
+  <div class="taak"><p>Het oude lichtsnoer is in de war. Tik je op een lampje, dan springen de lampjes eromheen ook om. Laat <b>alle zestien lampjes</b> tegelijk branden.</p></div>
   <div class="tree" id="tree"><div class="piek" aria-hidden="true">★</div>
   <div class="grid" id="g"></div></div>
   <div class="row"><button class="ghost" id="reset">Terug naar begin</button></div>
@@ -353,7 +361,8 @@ keuken(){
   const fresh=()=>{heavy=Math.floor(Math.random()*N);pos=Array(N).fill(0);cand=[...Array(N).keys()];left=MAX;log=[];pick=false;beam=0};fresh();
   const h=hints(['Leg op beide schalen evenveel mannetjes. Is de weegschaal in evenwicht? Dan zit het muntje in een mannetje dat nog op tafel ligt.','Begin met 4 mannetjes links en 4 rechts. Kijk welke kant zakt, en ga met die groep verder.'],'de peperkoekmannetjes');
   app.innerHTML=`<p class="room">Dossier II · De keuken</p><h2>Het gouden muntje</h2>
-  <p>Oma bakte negen peperkoekmannetjes. In één ervan heeft ze een muntje gebakken: dat mannetje is <b>een heel klein beetje zwaarder</b>. Zoek het met de oude weegschaal, maar je mag maar <b>drie keer wegen</b>!</p>
+  <p class="verhaal">Oma bakte negen peperkoekmannetjes. In één ervan heeft ze een gouden muntje gebakken, en dat mannetje is <b>een heel klein beetje zwaarder</b>.</p>
+  <div class="taak"><p>Zoek het zware mannetje met de oude weegschaal. Je mag maar <b>drie keer wegen</b>!</p></div>
   <svg class="scale" viewBox="0 0 300 150" aria-hidden="true">
     <path d="M150 60v75M115 140h70" stroke="#c9a23e" stroke-width="8" stroke-linecap="round"/>
     <g class="beam" id="beam"><path d="M40 60h220" stroke="#c9a23e" stroke-width="7" stroke-linecap="round"/>
@@ -412,7 +421,8 @@ keuken(){
 radio(){
   const h=hints(['Kort piepje = punt, lang piepje = streep. Na elke letter is er een korte stilte, na het hele woord een lange.',`Het woord heeft ${C.morse.length} letters en heeft met het weer te maken. Zet de radio op "langzaam" en schrijf mee op papier.`],'de radio');
   app.innerHTML=`<p class="room">Dossier III · De werkkamer</p><h2>De oude radio</h2>
-  <p>Op het bureau staat opa's oude radio. Uit de luidspreker komt een vreemd gepiep en het lampje knippert mee. Iemand probeert een bericht te sturen…</p>
+  <p class="verhaal">Op het bureau staat opa’s oude radio. Uit de luidspreker komt een vreemd gepiep en het lampje knippert mee. Iemand probeert een bericht te sturen…</p>
+  <div class="taak"><p>Zet de radio aan, luister naar het gepiep en ontcijfer het woord.</p></div>
   <svg class="radio" viewBox="0 0 300 170" aria-hidden="true">
     <rect x="20" y="30" width="260" height="130" rx="22" fill="#7a4a2a"/><rect x="34" y="44" width="150" height="102" rx="12" fill="#3b2314"/>
     ${Array.from({length:7},(_,i)=>`<path d="M46 ${58+i*13}h126" stroke="#5d3a22" stroke-width="5" stroke-linecap="round"/>`).join('')}
@@ -437,7 +447,8 @@ zolder(){
   const cols=['#9e1b24','#1f5e43','#b8892f','#2f4d7a'];
   const h=hints(['Begin bij Saar, die is het makkelijkst.','Fien en Pim hangen naast elkaar, met Fien aan de linkerkant. Waar is dan nog plek voor Joep, zonder dat hij naast Pim hangt?'],'de kerstsokken');
   app.innerHTML=`<p class="room">Dossier IV · De zolder</p><h2>De vier kerstsokken</h2>
-  <p>Op zolder ligt de oude schoorsteenmantel met vier kerstsokken van de elfjes Pim, Saar, Joep en Fien. Maar de naamkaartjes zijn eraf gevallen! Welke sok is van wie?</p>
+  <p class="verhaal">Op zolder ligt de oude schoorsteenmantel met vier kerstsokken van de elfjes Pim, Saar, Joep en Fien. Maar de naamkaartjes zijn eraf gevallen!</p>
+  <div class="taak"><p>Welke sok is van wie? Gebruik de drie aanwijzingen op het briefje.</p></div>
   <div class="paper"><ol class="clues">
    <li>Saar hangt helemaal rechts.</li>
    <li>Fien hangt direct links naast Pim.</li>
@@ -464,7 +475,8 @@ kluis(){
   const h=hints(['Elk briefje heeft een lakzegel én een cijfer.','Kijk naar het zegel boven elk wiel.'],'de kluis');
   app.innerHTML=`<p class="room">Laatste dossier · De kelder</p><h2>De kluis</h2>
   <img class="hero kluisbeeld" src="beelden/kluis.webp" alt="">
-  <p>Daar is hij dan: de groen-koperen kluis van het Noordpool Postkantoor. Je legt je vier verzegelde briefjes op tafel…</p>
+  <p class="verhaal">Daar is hij dan: de groen-koperen kluis van het Noordpool Postkantoor. Je legt je vier verzegelde briefjes op tafel…</p>
+  <div class="taak"><p>Zet elk wiel op het juiste cijfer en open de kluis.</p></div>
   <div class="notes">${['ster','bel','bal','sok'].map(k=>`<div class="note">${seal(k)}<b>${S.got[k]?D[k]:'?'}</b></div>`).join('')}</div>
   <div class="safe" id="safe"><div class="wheels">${WIELEN.map((k,i)=>`<div class="wheel">${seal(k)}<button data-i="${i}" data-d="1" aria-label="Wiel ${i+1} omhoog">▲</button><output id="w${i}">0</output><button data-i="${i}" data-d="-1" aria-label="Wiel ${i+1} omlaag">▼</button></div>`).join('')}</div>
   <button class="go" id="open">Kluis openen</button></div>
