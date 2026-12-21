@@ -525,8 +525,7 @@ zolder(){
 kluis(){
   const w=[0,0,0,0];
   const h=hints(['Elk briefje heeft een lakzegel én een cijfer.','Kijk naar het zegel boven elk wiel.'],'de kluis');
-  app.innerHTML=`<p class="room">Laatste dossier · De kelder</p><h2>De kluis</h2>
-  <img class="hero kluisbeeld" src="beelden/kluis.webp" alt="">
+  app.innerHTML=`${scene('kelder','De kelder van het postkantoor: een gewelfde bakstenen kelder met een groen-koperen kluis met vier draaiwielen, en een tafeltje met een lantaarn en vier verzegelde brieven','Laatste dossier · De kelder','De kluis')}
   <p class="verhaal">Daar is hij dan: de groen-koperen kluis van het Noordpool Postkantoor. Je legt je vier verzegelde briefjes op tafel…</p>
   <div class="taak"><p>Zet elk wiel op het juiste cijfer en open de kluis.</p></div>
   <div class="notes">${['ster','bel','bal','sok'].map(k=>`<div class="note">${seal(k)}<b>${S.got[k]?D[k]:'?'}</b></div>`).join('')}</div>
