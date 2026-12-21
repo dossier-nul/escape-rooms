@@ -5,25 +5,15 @@ Ontbreekt een bestand, dan slaat het spel het over. Bij een hint verschijnt dan 
 
 ## Video's (Flow)
 - **Formaat:** MP4, staand 9:16, 720p is genoeg.
-- **Lengte:** hints 8 tot 20 seconden, intro en eind maximaal 40 seconden.
+- **Lengte:** intro en eind maximaal 40 seconden.
 - **Grootte:** liefst onder 15 MB per bestand, zodat het op de telefoon snel laadt. GitHub accepteert maximaal 100 MB per bestand.
 
 | Bestand | Wanneer | Inhoud (idee) |
 |---|---|---|
-| `intro.mp4` | Startscherm | Een postbode van het Noordpool Postkantoor vertelt dat er een pakket in de kluis ligt |
-| `hint-deur-1.mp4` | Voordeur, 1e hint | "Het wachtwoord staat op je papieren kerstkaart." |
-| `hint-deur-2.mp4` | Voordeur, 2e hint | "Kijk goed naar de tekening: zie je losse letters? Het woord heeft vier letters." |
-| `hint-boom-1.mp4` | Kerstboom | "Tik je op een bal, dan wisselen de buren mee." |
-| `hint-boom-2.mp4` | Kerstboom | "Werk rij voor rij, en tik onder elke bal die uit is." |
-| `hint-keuken-1.mp4` | Keuken | "Leg evenveel mannetjes op beide schalen." |
-| `hint-keuken-2.mp4` | Keuken | "Begin met vier links en vier rechts." |
-| `hint-radio-1.mp4` | Radio | "Kort is een punt, lang is een streep." |
-| `hint-radio-2.mp4` | Radio | "Zes letters, iets met het weer. Zet de radio op langzaam." |
-| `hint-zolder-1.mp4` | Zolder | "Begin bij Saar." |
-| `hint-zolder-2.mp4` | Zolder | "Fien hangt links naast Pim. Waar past Joep dan nog?" |
-| `hint-kluis-1.mp4` | Kluis | "Elk briefje heeft een zegel en een cijfer." |
-| `hint-kluis-2.mp4` | Kluis | "Kijk naar het zegel boven elk wiel." |
+| `intro.mp4` | Startscherm | Een postmeester van het Noordpool Postkantoor vertelt dat er een pakket voor je in de kluis ligt |
 | `eind.mp4` | Eindscherm | Jullie eigen kerstwens: zelf gefilmd, of gemaakt in Flow |
+
+De hints zijn gewoon tekst in beeld. Wil je later toch een hint als video, zet dan bijvoorbeeld `hint-boom-1.mp4` in deze map: het spel toont die dan automatisch in plaats van de tekst.
 
 Tip voor Flow (Veo kan spreken): *"Vertical 9:16, a friendly Victorian North Pole postmaster with spectacles and a red waistcoat, in a candlelit archive full of letters and wax seals, looks into the camera and says in Dutch: '…'"*
 
