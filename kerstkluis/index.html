@@ -6,7 +6,7 @@
 <title>De Kerstkluis</title>
 <meta name="description" content="Een kerst-escape room voor op de telefoon. Los vier kamers op en kraak de kluis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English+SC&family=Homemade+Apple&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--pine:#0f2a20;--paper:#f1e4c6;--paper2:#e3cfa2;--ink:#3b2a1a;--ink2:#6b553b;--red:#9e1b24;--red2:#6a1017;--gold:#a8802c;--gold2:#e4c47c;--green:#1f5e43;--card:#fbf5e4;--line:#c9b48a;--wa:#1f7a4a;--disp:'IM Fell English SC',Georgia,serif;--num:600 1em/1 'EB Garamond',Georgia,serif}
 *{box-sizing:border-box;min-width:0}
@@ -150,7 +150,7 @@ details summary{font-family:var(--disp);letter-spacing:.03em}
 .vergeeld::after{content:"";position:absolute;top:6px;left:50%;width:7px;height:4px;margin-left:2px;border-radius:50%;background:#0003;filter:blur(1px)}
 .vergeeld summary::after{content:"Tik om open te vouwen ▾";display:block;width:max-content;margin:10px auto 0;padding:6px 14px;border-radius:999px;border:1px solid #8a642099;background:#fff8e466;font:600 14px/1 var(--body,Georgia),serif;letter-spacing:.02em;color:#6b3a12;box-shadow:0 1px 3px #0002}
 .vergeeld[open] summary::after{content:"Tik om dicht te vouwen ▴"}
-.vergeeld:not([open]){background:linear-gradient(180deg,transparent 49%,#9a6b2a40 50%,transparent 52%),radial-gradient(ellipse at 30% 20%,#f3e2b5,#e2c88d 60%,#c9a66a)}
+details.vergeeld:not([open]){background:linear-gradient(180deg,transparent 49%,#9a6b2a40 50%,transparent 52%),radial-gradient(ellipse at 30% 20%,#f3e2b5,#e2c88d 60%,#c9a66a)}
 .vergeeld summary{cursor:pointer;font:400 17px/1.3 var(--disp);text-align:center;list-style:none;color:#5e2a12}
 .vergeeld summary::-webkit-details-marker{display:none}
 .vergeeld[open] summary{margin-bottom:10px;border-bottom:1px dashed #8a6420aa;padding-bottom:8px}
@@ -159,11 +159,21 @@ details summary{font-family:var(--disp);letter-spacing:.03em}
 .morse{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px 10px;font-size:16px}
 .morse span b{display:inline-block;width:1.3em;font-family:var(--disp)}
 /* sokken */
-.socks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;position:relative;padding-top:12px}
-.socks::before{content:"";position:absolute;left:-6px;right:-6px;top:0;height:12px;border-radius:6px;background:linear-gradient(#7a4a28,#5a341a)}
-.sock{display:flex;flex-direction:column;align-items:center;gap:6px}
-.sock svg{width:100%;max-width:80px;filter:drop-shadow(0 3px 3px #5a3e1a44)}
-.sock button{min-height:44px;width:100%;padding:4px}
+.socks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px;position:relative;padding:26px 10px 16px;border-radius:12px;background:linear-gradient(180deg,#00000055,#0000 30%),url(beelden/zolder.webp) 8% 30%/330% auto;box-shadow:inset 0 0 50px #000d,0 10px 24px #0008}
+.socks::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:linear-gradient(#8a5a32,#5e3a1c 60%,#3d2410);box-shadow:0 4px 8px #0009;border-radius:12px 12px 0 0}
+.sock{all:unset;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 0;transition:transform .2s}
+.sock:active{transform:rotate(3deg)}
+.sock:focus-visible{outline:2px solid #ffd76a;outline-offset:3px;border-radius:6px}
+.sock img{width:100%;max-width:92px;margin-top:-2px;filter:drop-shadow(0 6px 6px #000a)}
+.knijper{position:relative;z-index:1;width:12px;height:26px;margin-top:-14px;border-radius:3px;background:linear-gradient(90deg,#c9a26b,#e8c891 45%,#b08850);box-shadow:0 2px 3px #0008}
+.kaartje{position:absolute;top:21%;right:-4px;z-index:2;min-width:44px;padding:7px 6px 3px 10px;font:400 13px/1.2 "Homemade Apple",cursive;color:#3b2410;text-align:center;background:radial-gradient(ellipse at 30% 30%,#fbf1d6,#e7d3a4);clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%);transform:rotate(-8deg);box-shadow:0 2px 4px #0006;filter:drop-shadow(0 2px 2px #0007)}
+.kaartje::before{content:"";position:absolute;left:4px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#7a5a2a}
+.kaartje.leeg{color:#8a6420;font-family:var(--disp);font-size:18px;padding-top:4px}
+.sock.goed .kaartje{background:radial-gradient(ellipse at 30% 30%,#fbf1d6,#d9e8c8)}
+.vergeeld.vast{transform:rotate(-.8deg)}
+.vergeeld .vtitel{margin:4px 0 6px;font:400 17px/1.3 var(--disp);color:#5e2a12;text-align:center}
+.vergeeld .clues{font-size:17px}
+.vergeeld .vnoot{margin:-2px 0 8px;text-align:center;font-style:italic;font-size:14px;color:#6b4a1e}
 .clues{margin:0;padding-left:1.2em}
 .clues li{margin:4px 0}
 /* kluis */
@@ -480,29 +490,36 @@ radio(){
 zolder(){
   const names=['?','Pim','Saar','Joep','Fien'],sol=[3,4,1,2];let s=S.sok2||[0,0,0,0];
   const cols=['#9e1b24','#1f5e43','#b8892f','#2f4d7a'];
-  const h=hints(['Begin bij Saar, die is het makkelijkst.','Fien en Pim hangen naast elkaar, met Fien aan de linkerkant. Waar is dan nog plek voor Joep, zonder dat hij naast Pim hangt?'],'de kerstsokken');
-  app.innerHTML=`<p class="room">Dossier IV · De zolder</p><h2>De vier kerstsokken</h2>
+  const h=hints(['Begin bij Saar: zij hangt op de laatste plek, helemaal rechts.','Fien en Pim hangen vlak naast elkaar, en Fien hangt <b>links</b> van Pim: eerst Fien, dan Pim. Dat kan op plek 1 en 2, of op plek 2 en 3.','Hangen Fien en Pim op plek 1 en 2, dan moet Joep op plek 3, naast Pim. Dat mag niet. Dus hangen Fien en Pim op plek 2 en 3, en Joep op plek 1.'],'de kerstsokken');
+  app.innerHTML=`${scene('zolder','De zolder van het postkantoor: onder het schuine dak hangen vier gebreide kerstsokken in rood, groen, goud en blauw aan een oude schoorsteenmantel, en op de vloer liggen vier lege naamkaartjes','Dossier IV · De zolder','De vier kerstsokken')}
   <p class="verhaal">Op zolder ligt de oude schoorsteenmantel met vier kerstsokken van de elfjes Pim, Saar, Joep en Fien. Maar de naamkaartjes zijn eraf gevallen!</p>
   <div class="taak"><p>Welke sok is van wie? Gebruik de drie aanwijzingen op het briefje.</p></div>
-  <div class="paper"><ol class="clues">
+  <div class="vergeeld vast"><p class="vtitel">Op het briefje bij de schoorsteen staat:</p><p class="vnoot">Links en rechts zoals jij naar de sokken kijkt.</p><ol class="clues">
    <li>Saar hangt helemaal rechts.</li>
-   <li>Fien hangt direct links naast Pim.</li>
+   <li>Fien hangt direct links naast Pim. (Eerst Fien, dan meteen Pim.)</li>
    <li>Joep hangt niet naast Pim.</li></ol></div>
-  <p class="lead" style="font-size:15px;text-align:center">Tik op de knop onder een sok om een naam te kiezen.</p>
+  <p class="lead" style="font-size:15px;text-align:center;margin-top:18px">Tik op een sok of op het naamkaartje om er een naam aan te hangen.</p>
   <div class="socks" id="sk"></div>
   <button class="go" id="chk">Klopt het?</button>
   <div class="msg" id="msg"></div><div id="out"></div>${h.html}`;
   h.bind();
-  const draw=()=>{$('sk').innerHTML=s.map((n,i)=>`<div class="sock"><svg viewBox="0 0 60 80"><path d="M18 2h26v40l-4 22a12 12 0 0 1-12 10H14a9 9 0 0 1 0-18h4z" fill="${cols[i]}"/><rect x="16" y="2" width="30" height="12" rx="3" fill="#fbf8f0"/>${n?`<text x="31" y="11.5" text-anchor="middle" font-size="9" font-weight="700" fill="#1d2a24" font-family="Georgia,serif">${names[n]}</text>`:''}</svg>
-    <button data-i="${i}">${n?names[n]:'Kies naam'}</button></div>`).join('')};
+  const draw=()=>{$('sk').innerHTML=s.map((n,i)=>`<button class="sock" data-i="${i}" aria-label="Sok ${i+1}: ${n?names[n]:'nog geen naam'}. Tik om een naam te kiezen.">
+    <span class="knijper"></span><img src="beelden/sok${i}.webp" alt="">
+    <span class="kaartje ${n?'':'leeg'}">${n?names[n]:'?'}</span></button>`).join('')};
   draw();
-  $('sk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;s[i]=(s[i]+1)%5;S.sok2=s;save();draw();$('msg').textContent=''};
+  $('sk').onclick=e=>{const b=e.target.closest('.sock');if(!b)return;const i=+b.dataset.i;s[i]=(s[i]+1)%5;S.sok2=s;save();draw();$('msg').textContent=''};
   $('chk').onclick=()=>{
     if(s.some(n=>!n)){wrong($('sk'),'Geef elke sok eerst een naam.');return}
     if(new Set(s).size<4){wrong($('sk'),'Elk elfje heeft maar één sok: gebruik elke naam één keer.');return}
     const ok=s.filter((n,i)=>n===sol[i]).length;
     if(ok===4){$('chk').remove();$('sk').onclick=null;reward('sok','Precies goed! In de teen van Joeps sok zit, tussen de snoepjes, het laatste briefje…','Naar de kluis',6)}
-    else wrong($('sk'),`Nog niet helemaal: ${ok} van de 4 sokken ${ok===1?'hangt':'hangen'} goed.`)};
+    else{const w=n=>s.indexOf(n),P=w(1),Sa=w(2),J=w(3),F=w(4);let t;
+      if(Sa!==3)t='Kijk nog eens naar aanwijzing 1: Saar hangt nog niet helemaal rechts.';
+      else if(F===P+1)t='Kijk nog eens naar aanwijzing 2: Fien hangt nu rechts van Pim. Dat moet andersom: eerst Fien, dan Pim.';
+      else if(F!==P-1)t='Kijk nog eens naar aanwijzing 2: Fien en Pim hangen nog niet vlak naast elkaar.';
+      else if(Math.abs(J-P)===1)t='Kijk nog eens naar aanwijzing 3: Joep hangt nu naast Pim, en dat mag niet.';
+      else t='Nog niet helemaal goed.';
+      wrong($('sk'),`${t} (${ok} van de 4 ${ok===1?'hangt':'hangen'} goed.)`)}};
 },
 
 kluis(){
