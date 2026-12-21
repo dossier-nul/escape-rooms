@@ -299,8 +299,8 @@ boom(){
   if(!st||st.length!==16){st=Array(16).fill(1);do{for(let k=0;k<8;k++)press(st,Math.floor(Math.random()*16))}while(st.filter(x=>!x).length<5);S.boom=st;S.boom0=st.slice();save()}
   const done=()=>st.every(x=>x);
   const h=hints(['Tik je op een bal, dan wisselen ook de ballen erboven, eronder, links en rechts mee.','Werk rij voor rij: is er in de bovenste rij een bal uit, tik dan op de bal er recht onder. Doe zo rij voor rij. Blijven er onderaan ballen uit? Onthoud welke, begin opnieuw en probeer andere tikken in de bovenste rij.'],'de kerstboom');
-  app.innerHTML=`<p class="room">Dossier I · De woonkamer</p><h2>De lichtjes</h2>
-  <p>In de kerstboom hangen zestien ballen, maar de verlichting is in de war. Laat <b>alle ballen tegelijk</b> branden.</p>
+  app.innerHTML=`${scene('woonkamer','De woonkamer van het postkantoor: een kerstboom met donkere lichtjes bij de haard, een leren stoel en postvakjes vol brieven. Bij de piek zit een opgerold briefje.','Dossier I · De woonkamer','De lichtjes')}
+  <p>Je stapt de warme woonkamer van het postkantoor binnen. Het vuur knettert, maar de kerstboom is donker. Bij de piek zie je iets opgerolds zitten… De zestien ballen hangen in de war. Laat <b>alle ballen tegelijk</b> branden.</p>
   <div class="tree"><svg viewBox="0 0 300 330" aria-hidden="true"><path d="M150 10l40 70h-20l50 80h-25l60 100H45l60-100H80l50-80h-20z" fill="#1f7a55" stroke="#0e4a33" stroke-width="4"/><rect x="132" y="260" width="36" height="40" fill="#6b3f22"/><path d="M150 0l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#f2d27a"/></svg>
   <div class="grid" id="g"></div></div>
   <div class="row"><button class="ghost" id="reset">Terug naar begin</button></div>
