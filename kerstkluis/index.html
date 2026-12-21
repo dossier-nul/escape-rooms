@@ -59,6 +59,23 @@ input::placeholder{color:#a8977a;letter-spacing:0;text-transform:none}
 .kluisbeeld{width:min(60%,200px)}
 video{display:block;width:100%;max-height:70vh;margin-top:10px;border-radius:6px;background:#1d140b;box-shadow:0 6px 16px #5a3e1a55}
 .hr{display:flex;align-items:center;gap:12px}
+.mus{white-space:nowrap}
+@media (max-width:430px){header{padding:12px 12px 8px;gap:8px}header b{font-size:20px;white-space:nowrap}.hr{gap:7px}.hr .mus{padding:2px 9px;font-size:14px}#dots{gap:4px}#dots i{width:7px;height:7px}}
+.zak{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 6px!important}
+.zak img{width:24px;height:24px;filter:drop-shadow(0 1px 2px #0008)}
+.zak.nieuw{animation:zakpop 1.2s 2}
+@keyframes zakpop{30%{transform:scale(1.18);box-shadow:0 0 16px #f2d27a;background:#c9a23e55}}
+.zakbg{position:fixed;inset:0;z-index:45;background:#0b0805cc;backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px;animation:fade .25s}
+.zakvel{position:relative;width:min(100%,420px);max-height:90dvh;overflow:auto;background:url(beelden/papier.webp) center/cover,var(--paper,#f3e8d2);color:#2b2118;border-radius:10px;padding:26px 20px 20px;box-shadow:0 20px 50px #000c;animation:pop .3s}
+.zakvel h2{margin:0;text-align:center}.zakvel .sub{text-align:center;margin:4px 0 16px;font-style:italic;opacity:.8}
+.zakvel .dicht{position:absolute;top:8px;right:8px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;font-size:20px;line-height:1}
+.vakken{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vak{border-radius:10px;padding:12px 8px;text-align:center;background:#fffaf0a8;border:1px solid #8a6a2a40;box-shadow:inset 0 1px 0 #fff8}
+.vak .seal{width:74px;height:74px;margin:0 auto}.vak .cijfer{font:700 30px/1 var(--disp);color:var(--red,#9e1b24);margin-top:2px}
+.vak .waar{font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;margin-top:4px}
+.vak.leeg{background:transparent;border:2px dashed #8a6a2a55;box-shadow:none}
+.vak.leeg .gat{width:74px;height:74px;margin:0 auto;border-radius:50%;border:2px dashed #8a6a2a66;display:grid;place-items:center;font:26px var(--disp);color:#8a6a2a99}
+.zakvel .voet{text-align:center;font-size:14px;margin:14px 0 0;opacity:.8}
 .mus{min-height:34px;padding:2px 12px;border-radius:999px;background:#f1e4c61f;color:var(--paper);font-size:15px;border:1px solid #f1e4c640}
 details summary{font-family:var(--disp);letter-spacing:.03em}
 /* kerstboom */
@@ -167,7 +184,7 @@ main:has(.scene) .nav button{background:#0d0805a6;color:#f1e4c6;border:1px solid
 </head>
 <body>
 <canvas id="snow"></canvas>
-<header><b>De Kerstkluis</b><div class="hr"><button id="mus" class="mus" hidden aria-label="Muziek">♪ aan</button><div id="dots" aria-label="Voortgang"></div></div></header>
+<header><b>De Kerstkluis</b><div class="hr"><button id="zak" class="mus zak" hidden aria-label="Postzak met je gevonden zegels"></button><button id="mus" class="mus" hidden aria-label="Muziek">♪ aan</button><div id="dots" aria-label="Voortgang"></div></div></header>
 <main id="app"><h1>De Kerstkluis</h1><p class="lead">Even geduld, de kluis wordt geladen…</p></main>
 <script>
 {
@@ -231,7 +248,18 @@ document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO')hush(true)},t
 async function sfx(k){const f=C.geluid[k];if(await has(f)){const a=new Audio(MEDIA+f);a.volume=.8;a.play().catch(()=>{})}}
 
 const steps=['intro','deur','boom','keuken','radio','zolder','kluis','eind'];
-function dots(){$('dots').innerHTML=steps.slice(1,7).map((_,i)=>`<i class="${S.step>i+1?'on':''}"></i>`).join('')}
+const ZAK=[['ster','Woonkamer'],['bel','Keuken'],['bal','Werkkamer'],['sok','Zolder']];
+function zakKnop(nieuw){const b=$('zak');if(!b)return;const n=ZAK.filter(([k])=>S.got&&S.got[k]).length;
+  b.hidden=!(S.step>=1&&S.step<7);b.innerHTML=`<img src="beelden/zegel-rood.webp" alt="">${n}/4`;
+  b.onclick=zakOpen;if(nieuw){b.classList.remove('nieuw');void b.offsetWidth;b.classList.add('nieuw')}}
+function zakOpen(){const n=ZAK.filter(([k])=>S.got[k]).length;const d=document.createElement('div');d.className='zakbg';
+  d.innerHTML=`<div class="zakvel" role="dialog" aria-modal="true" aria-label="Jouw postzak"><button class="ghost dicht" aria-label="Sluiten">×</button>
+  <h2>Jouw postzak</h2><p class="sub">De verzegelde briefjes die je hebt gevonden</p>
+  <div class="vakken">${ZAK.map(([k,w])=>S.got[k]?`<div class="vak">${seal(k)}<div class="cijfer">${D[k]}</div><div class="waar">${w}</div></div>`:`<div class="vak leeg"><div class="gat">?</div><div class="waar">${w}</div></div>`).join('')}</div>
+  <p class="voet">${n<4?`Nog ${4-n} te vinden. Bij de kluis heb je ze alle vier nodig.`:'Alle vier gevonden! Op naar de kluis.'}</p></div>`;
+  document.body.appendChild(d);const weg=()=>d.remove();d.querySelector('.dicht').onclick=weg;d.onclick=e=>{if(e.target===d)weg()};
+  document.addEventListener('keydown',function k(e){if(e.key==='Escape'){weg();document.removeEventListener('keydown',k)}})}
+function dots(){zakKnop();$('dots').innerHTML=steps.slice(1,7).map((_,i)=>`<i class="${S.step>i+1?'on':''}"></i>`).join('')}
 // tussenfilmpje bij de eerste keer dat je een nieuwe kamer binnenkomt (tussen-1.mp4 = voordeur -> woonkamer, ... tussen-5.mp4 = zolder -> kelder)
 function go(n){const first=n>(S.max||0);stopMorse();if(first&&n>=2&&n<=6)interlude(`tussen-${n-1}.mp4`,()=>show(n));else show(n)}
 async function interlude(f,done){
@@ -257,7 +285,7 @@ function found(sym,intro,next,to){
   S.got[sym]=1;save();
   return `<div class="found"><p>${intro}</p><div class="big">${seal(sym)}${D[sym]}</div><p><i>Een verzegeld briefje. Bewaar het goed!</i></p></div><button class="go" id="next">${next}</button>`;
 }
-function reward(sym,intro,next,to){sfx('gevonden');$('out').innerHTML=found(sym,intro,next);$('next').onclick=()=>go(to);$('out').scrollIntoView({behavior:'smooth',block:'center'})}
+function reward(sym,intro,next,to){sfx('gevonden');$('out').innerHTML=found(sym,intro,next);zakKnop(true);$('next').onclick=()=>go(to);$('out').scrollIntoView({behavior:'smooth',block:'center'})}
 const man=n=>`<svg viewBox="0 0 44 50" aria-hidden="true"><g fill="#b8682f"><circle cx="22" cy="10" r="9"/><rect x="13" y="16" width="18" height="20" rx="7"/><rect x="2" y="19" width="40" height="9" rx="4.5"/><rect x="11" y="30" width="9" height="19" rx="4.5" transform="rotate(14 15 32)"/><rect x="24" y="30" width="9" height="19" rx="4.5" transform="rotate(-14 29 32)"/></g><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M18 13q4 3 8 0M5 21v5M39 21v5"/></g><circle cx="18.5" cy="8" r="1.4" fill="#fff"/><circle cx="25.5" cy="8" r="1.4" fill="#fff"/><text x="22" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Georgia,serif">${n}</text></svg>`;
 
 const scene=(img,alt,label,title)=>`<div class="scene"><img src="beelden/${img}.webp" alt="${alt}"><div class="cap"><p class="room">${label}</p><h2>${title}</h2></div></div>`;
