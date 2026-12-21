@@ -55,7 +55,9 @@ input::placeholder{color:#a8977a;letter-spacing:0;text-transform:none}
 .seal{display:inline-grid;place-items:center;flex:none;width:78px;height:78px;border-radius:47% 53% 45% 55%/54% 46% 54% 46%;background:radial-gradient(circle at 34% 30%,#ffffff40,transparent 45%),var(--c);box-shadow:inset 0 0 0 7px #ffffff12,inset 0 0 0 8.5px #00000038,inset 0 -6px 10px #0004,0 3px 6px #5a3e1a66}
 .seal svg{width:58%;height:58%;filter:drop-shadow(0 1px 0 #0006)}
 .hero{display:block;width:min(100%,300px);margin:10px auto 0}
-audio{width:100%;margin-top:12px}
+video{display:block;width:100%;max-height:70vh;margin-top:10px;border-radius:6px;background:#1d140b;box-shadow:0 6px 16px #5a3e1a55}
+.hr{display:flex;align-items:center;gap:12px}
+.mus{min-height:34px;padding:2px 12px;border-radius:999px;background:#f1e4c61f;color:var(--paper);font-size:15px;border:1px solid #f1e4c640}
 details summary{font-family:var(--disp);letter-spacing:.03em}
 /* kerstboom */
 .tree{position:relative;width:min(100%,340px);margin:10px auto 0;aspect-ratio:1/1.1}
@@ -125,7 +127,7 @@ details summary{font-family:var(--disp);letter-spacing:.03em}
 </head>
 <body>
 <canvas id="snow"></canvas>
-<header><b>De Kerstkluis</b><div id="dots" aria-label="Voortgang"></div></header>
+<header><b>De Kerstkluis</b><div class="hr"><button id="mus" class="mus" hidden aria-label="Muziek">♪ aan</button><div id="dots" aria-label="Voortgang"></div></div></header>
 <main id="app"><h1>De Kerstkluis</h1><p class="lead">Even geduld, de kluis wordt geladen…</p></main>
 <script>
 {
@@ -136,9 +138,12 @@ const C={
   tel:'',                // jullie WhatsApp-nummer, bijv. '31612345678' (leeg = speler kiest zelf het contact)
   wens:'Bedankt voor alle mooie momenten dit jaar. We wensen je warme feestdagen en een gezond, gelukkig en avontuurlijk 2027!',
   afzender:'Liefs van ons allemaal',
-  audio:{intro:'',eind:''}, // bestandsnamen van jullie spraakberichten, bijv. 'eind.mp3'
-  // gesproken hints per kamer (2 per kamer). Leeg = de geschreven hint wordt getoond.
-  hintAudio:{deur:['',''],boom:['',''],keuken:['',''],radio:['',''],zolder:['',''],kluis:['','']}
+  // VIDEO EN GELUID: zet de bestanden in de map 'media' met precies deze namen.
+  // Ontbreekt een bestand, dan slaat het spel het over (bij een hint verschijnt dan de geschreven hint).
+  video:{intro:'intro.mp4',eind:'eind.mp4'},
+  hintVideo:{deur:['hint-deur-1.mp4','hint-deur-2.mp4'],boom:['hint-boom-1.mp4','hint-boom-2.mp4'],keuken:['hint-keuken-1.mp4','hint-keuken-2.mp4'],
+             radio:['hint-radio-1.mp4','hint-radio-2.mp4'],zolder:['hint-zolder-1.mp4','hint-zolder-2.mp4'],kluis:['hint-kluis-1.mp4','hint-kluis-2.mp4']},
+  geluid:{muziek:'muziek.mp3',gevonden:'gevonden.mp3',kluis:'kluis-open.mp3'}
 };
 // cijfers per kamer en de volgorde van de kluiswielen
 const D={ster:3,bel:8,bal:1,sok:6};
@@ -175,15 +180,30 @@ bal:'<rect x="16.5" y="3.5" width="7" height="5" rx="1.2"/><circle cx="20" cy="2
 sok:'<path d="M15 3h13v16l-1.2 9A8 8 0 0 1 19 35H9.5a5.5 5.5 0 0 1 0-11H15z"/><rect x="15" y="9" width="13" height="2.2" fill="#00000055" stroke="none"/>'};
 const seal=k=>`<span class="seal" style="--c:${SC[k]}"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#e9c97a" stroke="#00000040" stroke-width="1">${SP[k]}</g></svg></span>`;
 
+// ---- video en geluid ----
+const MEDIA='media/',known={};
+async function has(f){if(!f)return false;if(f in known)return known[f];try{const r=await fetch(MEDIA+f,{method:'HEAD'});known[f]=r.ok}catch(e){known[f]=false}return known[f]}
+const vid=(f,auto)=>`<video controls playsinline preload="metadata" ${auto?'autoplay':''} src="${MEDIA+esc(f)}"></video>`;
+async function putVideo(id,f){if(await has(f)){const el=$(id);if(el)el.innerHTML=vid(f)}}
+let mus=null,musOn=S.mus!==false,busy=0;
+async function initMusic(){if(!await has(C.geluid.muziek))return;mus=new Audio(MEDIA+C.geluid.muziek);mus.loop=true;mus.volume=.3;
+  const b=$('mus');b.hidden=false;b.onclick=()=>{musOn=!musOn;S.mus=musOn;save();sync()};sync()}
+function sync(){const b=$('mus');if(b){b.setAttribute('aria-pressed',musOn);b.textContent=musOn?'♪ aan':'♪ uit'}
+  if(!mus)return;if(musOn&&!busy&&S.step>0)mus.play().catch(()=>{});else mus.pause()}
+function hush(on){busy=Math.max(0,busy+(on?1:-1));sync()}
+document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO')hush(true)},true);
+['pause','ended'].forEach(t=>document.addEventListener(t,e=>{if(e.target.tagName==='VIDEO'&&!e.target.dataset.q){e.target.dataset.q=1;setTimeout(()=>delete e.target.dataset.q,50);hush(false)}},true));
+async function sfx(k){const f=C.geluid[k];if(await has(f)){const a=new Audio(MEDIA+f);a.volume=.8;a.play().catch(()=>{})}}
+
 const steps=['intro','deur','boom','keuken','radio','zolder','kluis','eind'];
 function dots(){$('dots').innerHTML=steps.slice(1,7).map((_,i)=>`<i class="${S.step>i+1?'on':''}"></i>`).join('')}
-function go(n){stopMorse();S.step=n;S.max=Math.max(S.max||0,n);if(n===1&&!S.start)S.start=Date.now();if(n===7&&!S.end)S.end=Date.now();save();render();window.scrollTo(0,0)}
+function go(n){stopMorse();S.step=n;S.max=Math.max(S.max||0,n);if(n===1&&!S.start)S.start=Date.now();if(n===7&&!S.end){S.end=Date.now();sfx('kluis')}busy=0;save();render();sync();window.scrollTo(0,0)}
 
 function hints(list,room){
-  let i=0;const au=C.hintAudio[steps[S.step]]||[];
+  let i=0,wait=false;const au=C.hintVideo[steps[S.step]]||[];
   return{html:`<div id="hints"></div><div class="row"><button class="ghost" id="hb">Hint nodig?</button></div>`,
-  bind(){const hb=$('hb');hb.onclick=()=>{
-    if(i<list.length){const f=au[i];$('hints').insertAdjacentHTML('beforeend',f?`<div class="hint"><b>Hint ${i+1}</b><audio controls autoplay src="${esc(f)}"></audio></div>`:`<div class="hint">${list[i]}</div>`);i++;S.hints++;save()}
+  bind(){const hb=$('hb');hb.onclick=async()=>{if(wait)return;wait=true;
+    if(i<list.length){const f=au[i],ok=await has(f);$('hints').insertAdjacentHTML('beforeend',ok?`<div class="hint"><b>Hint ${i+1}</b>${vid(f,true)}</div>`:`<div class="hint">${list[i]}</div>`);i++;S.hints++;save()}wait=false;
     if(i>=list.length){hb.outerHTML=`<p class="lead" style="font-size:15px;margin-top:16px">Kom je er echt niet uit? Dan mag je ons een berichtje sturen.</p><a class="btn wa" href="${wa(`Help! Ik zit vast in de Kerstkluis bij "${room}". Mag ik een tip? 🎄`)}" target="_blank" rel="noopener">${waIcon} Stuur ons een berichtje</a>`}
     else hb.textContent='Nog een hint'}}};
 }
@@ -192,9 +212,8 @@ function found(sym,intro,next,to){
   S.got[sym]=1;save();
   return `<div class="found"><p>${intro}</p><div class="big">${seal(sym)}${D[sym]}</div><p><i>Een verzegeld briefje. Bewaar het goed!</i></p></div><button class="go" id="next">${next}</button>`;
 }
-function reward(sym,intro,next,to){$('out').innerHTML=found(sym,intro,next);$('next').onclick=()=>go(to);$('out').scrollIntoView({behavior:'smooth',block:'center'})}
+function reward(sym,intro,next,to){sfx('gevonden');$('out').innerHTML=found(sym,intro,next);$('next').onclick=()=>go(to);$('out').scrollIntoView({behavior:'smooth',block:'center'})}
 const man=n=>`<svg viewBox="0 0 44 50" aria-hidden="true"><g fill="#b8682f"><circle cx="22" cy="10" r="9"/><rect x="13" y="16" width="18" height="20" rx="7"/><rect x="2" y="19" width="40" height="9" rx="4.5"/><rect x="11" y="30" width="9" height="19" rx="4.5" transform="rotate(14 15 32)"/><rect x="24" y="30" width="9" height="19" rx="4.5" transform="rotate(-14 29 32)"/></g><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M18 13q4 3 8 0M5 21v5M39 21v5"/></g><circle cx="18.5" cy="8" r="1.4" fill="#fff"/><circle cx="25.5" cy="8" r="1.4" fill="#fff"/><text x="22" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Georgia,serif">${n}</text></svg>`;
-const audio=f=>f?`<audio controls src="${esc(f)}"></audio>`:'';
 
 const R={
 intro(){
@@ -209,10 +228,10 @@ intro(){
   <p style="text-align:center"><span class="stamp">Noordpool Postkantoor<br>Afdeling Kerstpost</span></p>
   <h1>${naam?`Hoi ${esc(naam)}!`:'Welkom!'}</h1>
   <p>Het Noordpool Postkantoor heeft een kerstverrassing voor jou bezorgd. Wij hebben hem veilig opgeborgen in onze oude kluis, maar de code is in stukjes verstopt, verspreid over vier kamers.</p>
-  <p class="lead">Zoek de briefjes, kraak de kluis. Houd je kerstkaart bij de hand, die heb je nodig! Reken op een half uurtje puzzelen. Kom je vast te zitten, dan hebben wij wat tips voor je ingesproken.</p>
-  ${audio(C.audio.intro)}
+  <p class="lead">Zoek de briefjes, kraak de kluis. Houd je kerstkaart bij de hand, die heb je nodig! Reken op een half uurtje puzzelen. Kom je vast te zitten, dan hebben wij wat videotips voor je klaargezet.</p>
+  <div id="vid"></div>
   <button class="go" id="next">${S.start?'Verder spelen':'Start het avontuur'}</button>`;
-  $('next').onclick=()=>go(Math.max(1,S.max||0));
+  $('next').onclick=()=>go(Math.max(1,S.max||0));putVideo('vid',C.video.intro);
 },
 
 deur(){
@@ -378,12 +397,12 @@ eind(){
     <rect x="30" y="80" width="140" height="100" rx="6" fill="#9e1b24"/><rect x="92" y="80" width="16" height="100" fill="#d4a94e"/>
     <g class="lid"><rect x="20" y="58" width="160" height="28" rx="6" fill="#7a141b"/><rect x="92" y="58" width="16" height="28" fill="#d4a94e"/>
     <path d="M100 58c-20-30-50-20-36-4 8 8 36 4 36 4zM100 58c20-30 50-20 36-4-8 8-36 4-36 4z" fill="#d4a94e"/></g></svg>
-  <div class="letter">${seal('ster')}<h2>Fijne feestdagen${naam?', '+esc(naam):''}!</h2>${audio(C.audio.eind)}<p>${esc(C.wens)}</p><p><b>${esc(C.afzender)}</b></p></div>
+  <div class="letter">${seal('ster')}<h2>Fijne feestdagen${naam?', '+esc(naam):''}!</h2><div id="vid"></div><p>${esc(C.wens)}</p><p><b>${esc(C.afzender)}</b></p></div>
   <p class="time">Jij kraakte de kluis in ${tijd}, met ${S.hints} ${S.hints===1?'hint':'hints'}.</p>
   <a class="btn wa" href="${wa(`Gelukt! 🎁 Ik heb de Kerstkluis gekraakt in ${tijd} met ${S.hints} hints.`)}" target="_blank" rel="noopener">${waIcon} Laat ons weten dat het gelukt is</a>
   <div class="row" style="justify-content:center"><button class="ghost" id="again">Opnieuw beginnen</button></div>`;
   $('again').onclick=()=>{S={step:0,max:0,start:0,end:0,hints:0,got:{}};save();burst=false;render()};
-  burst=true;
+  burst=true;putVideo('vid',C.video.eind);
 }
 };
 
@@ -392,10 +411,10 @@ function press(st,i){const r=i>>2,c=i&3;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEac
 // morse
 const MO={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
 let ac,timers=[],playing=false,slow=false,mute=false;
-function stopMorse(){timers.forEach(clearTimeout);timers=[];playing=false;const l=$('lamp');if(l)l.classList.remove('on');const p=$('play');if(p)p.textContent='Zet de radio aan'}
+function stopMorse(){const was=playing;timers.forEach(clearTimeout);timers=[];playing=false;if(was)sync();const l=$('lamp');if(l)l.classList.remove('on');const p=$('play');if(p)p.textContent='Zet de radio aan'}
 function playMorse(word){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}
-  playing=true;$('play').textContent='Zet de radio uit';
+  playing=true;$('play').textContent='Zet de radio uit';if(mus)mus.pause();
   const u=slow?260:150;let t=400;const seq=[];
   for(const ch of word.toUpperCase()){for(const s of MO[ch]||''){const d=s==='.'?u:3*u;seq.push([t,d]);t+=d+u}t+=2*u}
   const total=t+7*u;
@@ -426,7 +445,7 @@ function tick(t){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#ffffffcc';
   if(!still)requestAnimationFrame(tick)}
 addEventListener('resize',size);size();requestAnimationFrame(tick);
 
-render();
+render();initMusic();
 }
 </script>
 </body>
