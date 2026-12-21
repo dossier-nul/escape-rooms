@@ -10,8 +10,11 @@ Ontbreekt een bestand, dan slaat het spel het over. Bij een hint verschijnt dan 
 
 | Bestand | Wanneer | Inhoud (idee) |
 |---|---|---|
-| `intro.mp4` | Startscherm | Een postmeester van het Noordpool Postkantoor vertelt dat er een pakket voor je in de kluis ligt |
-| `eind.mp4` | Eindscherm | Jullie eigen kerstwens: zelf gefilmd, of gemaakt in Flow |
+| `intro.mp4` | Bij "Start het avontuur", schermvullend | Postmeester Gijs vertelt dat er een pakket voor je in de kluis ligt |
+| `tussen-1.mp4` t/m `tussen-5.mp4` | Schermvullend, de eerste keer dat je een nieuwe kamer binnengaat | Filmische overgang naar de volgende kamer |
+| `eind.mp4` | Eindscherm, in de brief | Jullie eigen kerstwens: zelf gefilmd, of gemaakt in Flow |
+
+Wie erin voorkomen en wat er in elke scène gebeurt: zie [personages-en-scenes.md](personages-en-scenes.md).
 
 De hints zijn gewoon tekst in beeld. Wil je later toch een hint als video, zet dan bijvoorbeeld `hint-boom-1.mp4` in deze map: het spel toont die dan automatisch in plaats van de tekst.
 

@@ -124,6 +124,10 @@ details summary{font-family:var(--disp);letter-spacing:.03em}
 .letter h2{margin-top:0}.letter h2::after{margin:8px auto 0}
 .letter p{font-size:20px}
 .time{color:var(--ink2);font-size:17px;text-align:center;margin-top:14px;font-style:italic}
+.tussen{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;animation:fade .5s}
+.tussen video{width:100%;height:100%;max-height:none;object-fit:contain;margin:0;border-radius:0;box-shadow:none;background:#000}
+.tussen #skip{position:absolute;right:16px;bottom:max(20px,env(safe-area-inset-bottom));background:#0008;color:#f1e4c6;border-color:#f1e4c655;backdrop-filter:blur(4px)}
+@keyframes fade{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -194,7 +198,17 @@ async function sfx(k){const f=C.geluid[k];if(await has(f)){const a=new Audio(MED
 
 const steps=['intro','deur','boom','keuken','radio','zolder','kluis','eind'];
 function dots(){$('dots').innerHTML=steps.slice(1,7).map((_,i)=>`<i class="${S.step>i+1?'on':''}"></i>`).join('')}
-function go(n){stopMorse();S.step=n;S.max=Math.max(S.max||0,n);if(n===1&&!S.start)S.start=Date.now();if(n===7&&!S.end){S.end=Date.now();sfx('kluis')}busy=0;save();render();sync();window.scrollTo(0,0)}
+// tussenfilmpje bij de eerste keer dat je een nieuwe kamer binnenkomt (tussen-1.mp4 = voordeur -> woonkamer, ... tussen-5.mp4 = zolder -> kelder)
+function go(n){const first=n>(S.max||0);stopMorse();if(first&&n>=2&&n<=6)interlude(`tussen-${n-1}.mp4`,()=>show(n));else show(n)}
+async function interlude(f,done){
+  if(!await has(f))return done();
+  const d=document.createElement('div');d.className='tussen';
+  d.innerHTML=`${vid(f,true)}<button class="ghost" id="skip">Overslaan ›</button>`;document.body.appendChild(d);
+  const v=d.querySelector('video');v.removeAttribute('controls');
+  let gone=false;const end=()=>{if(gone)return;gone=true;v.pause();d.remove();done()};
+  v.onended=end;$('skip').onclick=end;v.play().catch(()=>{v.setAttribute('controls','')});
+}
+function show(n){S.step=n;S.max=Math.max(S.max||0,n);if(n===1&&!S.start)S.start=Date.now();if(n===7&&!S.end){S.end=Date.now();sfx('kluis')}busy=0;save();render();sync();window.scrollTo(0,0)}
 
 function hints(list,room){
   let i=0,wait=false;const au=C.hintVideo[steps[S.step]]||[];
@@ -219,9 +233,8 @@ intro(){
   <h1>${naam?`Hoi ${esc(naam)}!`:'Welkom!'}</h1>
   <p>Het Noordpool Postkantoor heeft een kerstverrassing voor jou bezorgd. Wij hebben hem veilig opgeborgen in onze oude kluis, maar de code is in stukjes verstopt, verspreid over vier kamers.</p>
   <p class="lead">Zoek de briefjes, kraak de kluis. Houd je kerstkaart bij de hand, die heb je nodig! Reken op een half uurtje puzzelen. Kom je vast te zitten, dan hebben wij wat videotips voor je klaargezet.</p>
-  <div id="vid"></div>
   <button class="go" id="next">${S.start?'Verder spelen':'Start het avontuur'}</button>`;
-  $('next').onclick=()=>go(Math.max(1,S.max||0));putVideo('vid',C.video.intro);
+  $('next').onclick=()=>{if(!S.start)interlude(C.video.intro,()=>go(1));else go(Math.max(1,S.max||0))};
 },
 
 deur(){
