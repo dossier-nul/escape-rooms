@@ -190,11 +190,32 @@ details.vergeeld:not([open]){background:linear-gradient(180deg,transparent 49%,#
 .wheel output{display:grid;place-items:center;width:58px;height:72px;border-radius:10px;background:#1d140b;color:var(--gold2);font:600 46px/1 'EB Garamond',Georgia,serif;font-variant-numeric:lining-nums;box-shadow:inset 0 3px 8px #000,0 1px 0 #f6dfa8}
 .safe .go{margin-top:16px}
 /* eind */
-.gift{width:min(70%,240px);display:block;margin:40px auto 0;overflow:visible}
-.gift .lid{transform-origin:50% 100%;animation:lid 1.2s .3s ease-out forwards}
+.cadeau{position:relative;width:min(88%,340px);aspect-ratio:1;margin:28px auto 0;border-radius:14px;overflow:hidden;box-shadow:0 14px 30px #000a,0 0 0 3px #8a6420aa;animation:fade .8s ease}
+.cadeau img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cadeau .open{opacity:0;animation:cadeauopen 1.4s 1.6s ease forwards}
+.cadeau::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,#ffe7a0aa,transparent 45%);opacity:0;animation:gloed 2.4s 1.6s ease-out forwards;pointer-events:none}
+@keyframes cadeauopen{to{opacity:1}}
+@keyframes gloed{35%{opacity:1}100%{opacity:0}}
 @keyframes lid{to{transform:translateY(-60px) rotate(-14deg)}}
 .letter{position:relative;background:var(--card) repeating-linear-gradient(transparent 0 27px,#c9b48a40 27px 28px);color:var(--ink);border:1px solid #dcc79c;border-radius:16px;padding:46px 22px 24px;margin-top:-8px;text-align:center;animation:pop .6s 1s both;box-shadow:0 12px 30px #5a3e1a55}
 .letter>.seal{position:absolute;top:-38px;left:50%;margin-left:-38px;width:76px;height:76px}
+.extra{margin:26px 0 6px;text-align:center}
+.ooh{font:italic 400 19px/1.4 var(--body,Georgia),serif;color:#5e2a12;margin:0 0 12px}
+.envelop{all:unset;position:relative;display:block;margin:0 auto;width:min(260px,80%);aspect-ratio:1.55;cursor:pointer;border-radius:6px;background:linear-gradient(160deg,#f6e8c4,#e3c98e);box-shadow:0 10px 22px #0007,inset 0 0 18px #9a6b2a55;animation:wiebel 2.6s ease-in-out infinite;overflow:hidden}
+.envelop::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.5%,#b8925555 50%,transparent 51%),linear-gradient(to bottom left,transparent 49.5%,#b8925555 50%,transparent 51%);clip-path:polygon(0 0,100% 0,50% 58%)}
+.envelop::after{content:"";position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(#eedcae,#e0c58a);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px #0003)}
+.envelop .seal,.envelop img{position:absolute;left:50%;top:58%;width:22%;transform:translate(-50%,-50%);z-index:2}
+.envelop span{position:absolute;left:0;right:0;bottom:9%;z-index:2;font:600 14px/1 var(--body,Georgia),serif;color:#6b3a12}
+.envelop:focus-visible{outline:2px solid #ffd76a;outline-offset:4px}
+@keyframes wiebel{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-3deg)}84%{transform:rotate(3deg)}92%{transform:rotate(-1.5deg)}}
+.letter.tester{animation:fade .6s ease;text-align:left}
+.letter.tester .btn,.letter.tester .deel{display:flex;width:100%;justify-content:center;margin-top:10px}
+.testerform{margin-top:12px}
+.testerform label{display:block;font-weight:600;margin-bottom:4px}
+.testerform input{width:100%;box-sizing:border-box;font:400 17px/1.2 var(--body,Georgia),serif;padding:12px 14px;border-radius:10px;border:2px solid #9a7a3c;background:#fffaf0;color:var(--ink)}
+.letter .slot{font:400 22px/1.25 var(--disp);color:var(--red);text-align:center;margin:14px 0 6px}
+.letter .ps{font-style:italic;font-size:15px;margin-top:14px;padding-top:10px;border-top:1px dashed #8a642066;color:#5e3a1c}
+.letter .klein{font-size:13px;text-align:center;opacity:.7;margin:6px 0 0}
 .letter h2{margin-top:0}.letter h2::after{margin:8px auto 0}
 .letter p{font-size:20px}
 .time{color:var(--ink2);font-size:17px;text-align:center;margin-top:14px;font-style:italic}
@@ -245,8 +266,10 @@ const C={
   woord:'STER',          // wachtwoord: op de papieren kaart staan een ster en een rijmpje waarvan de eerste letters STER vormen
   morse:'SNEEUW',        // woord dat de oude radio in morse uitzendt
   tel:'',                // jullie WhatsApp-nummer, bijv. '31612345678' (leeg = speler kiest zelf het contact)
-  wens:'Bedankt voor alle mooie momenten dit jaar. We wensen je warme feestdagen en een gezond, gelukkig en avontuurlijk 2027!',
-  afzender:'Liefs van ons allemaal',
+  wens:'Zelfs het noorderlicht hield even zijn adem in toen jij de kluis opende. We wensen je een nieuw jaar vol raadsels om te kraken, deuren die op een kier staan en avonturen die net om de hoek op je wachten.',
+  slot:'Fijne feestdagen en een gelukkig nieuw raadseljaar!',
+  ps:'',
+  afzender:'Liefs uit het hoge Noorden',
   // VIDEO EN GELUID: zet de bestanden in de map 'media' met precies deze namen.
   // Ontbreekt een bestand, dan slaat het spel het over (bij een hint verschijnt dan de geschreven hint).
   video:{intro:'intro.mp4',brief:'brief.mp4',eind:'eind.mp4'},
@@ -353,7 +376,7 @@ intro(){
     document.body.classList.add('oncover');app.innerHTML='';
     const c=document.createElement('div');c.className='cover';c.id='cover';
     c.innerHTML=`<div class="cover-in"><img src="beelden/cover.webp" alt="Een kerstpakket van het Noordpool Postkantoor op een oud bureau, met postzegels, lakzegels, een loep en een sleutel">
-      <div class="cover-voet">${naam?`<p class="voor">Voor ${esc(naam)}</p>`:''}<button class="go" id="open">${S.start?'Verder spelen':'Open het pakket'}</button></div></div>`;
+      <div class="cover-voet"><button class="go" id="open">${S.start?'Verder spelen':'Open het pakket'}</button></div></div>`;
     document.body.appendChild(c);
     const open=()=>{if(opened)return;opened=true;sfx('gevonden');c.classList.add('opening');
       setTimeout(()=>{c.remove();document.body.classList.remove('oncover');if(S.start)go(Math.max(1,S.max||0));else interlude(C.video.intro,()=>interlude(C.video.brief,()=>{render();sync()}))},1100)};
@@ -361,8 +384,8 @@ intro(){
   }
   app.innerHTML=`<div class="letter brief">${seal('ster')}
   <p style="text-align:center;margin:0"><span class="stamp">Noordpool Postkantoor<br>Afdeling Kerstpost</span></p>
-  <h2>${naam?`Beste ${esc(naam)},`:'Beste kerstpostontvanger,'}</h2>
-  <p>Dit pakket is voor jou. Er zit geen gewoon cadeau in, maar een heel bijzondere kerstwens. Die bewaren wij veilig in onze oude kluis.</p>
+  <h2>Beste kluiskraker in spe,</h2>
+  <p>Dit pakket is voor jou. Wat erin zit? Dat verklappen we niet. Zelfs de rendieren weten het niet, en die kletsen anders overal over. We bewaren het achter slot en grendel in onze oude kluis.</p>
   <p>De code van de kluis hebben we in vier verzegelde briefjes door het huis verstopt. Vind ze alle vier, en de kluis gaat open.</p>
   <p class="lead">Houd je kerstkaart bij de hand, die heb je nodig! Reken op een half uurtje puzzelen. Kom je vast te zitten, dan helpen onze hints je verder.</p>
   <p class="sign">Met warme groet,<br><i>Postmeester Gijs Sneeuwberg</i></p></div>
@@ -540,14 +563,32 @@ kluis(){
 eind(){
   const s=Math.max(0,Math.round(((S.end||Date.now())-(S.start||Date.now()))/1000));
   const tijd=s>=3600?`${Math.floor(s/3600)} uur en ${Math.floor(s%3600/60)} minuten`:s>=60?`${Math.floor(s/60)} minuten en ${s%60} seconden`:`${s} seconden`;
-  app.innerHTML=`<svg class="gift" viewBox="0 0 200 190" aria-hidden="true">
-    <rect x="30" y="80" width="140" height="100" rx="6" fill="#9e1b24"/><rect x="92" y="80" width="16" height="100" fill="#d4a94e"/>
-    <g class="lid"><rect x="20" y="58" width="160" height="28" rx="6" fill="#7a141b"/><rect x="92" y="58" width="16" height="28" fill="#d4a94e"/>
-    <path d="M100 58c-20-30-50-20-36-4 8 8 36 4 36 4zM100 58c20-30 50-20 36-4-8 8-36 4-36 4z" fill="#d4a94e"/></g></svg>
-  <div class="letter">${seal('ster')}<h2>Fijne feestdagen${naam?', '+esc(naam):''}!</h2><div id="vid"></div><p>${esc(C.wens)}</p><p><b>${esc(C.afzender)}</b></p></div>
+  app.innerHTML=`<div class="cadeau" aria-hidden="true"><img src="beelden/cadeau-dicht.webp" alt=""><img class="open" src="beelden/cadeau-open.webp" alt=""></div>
+  <div class="letter">${seal('ster')}<h2>Gekraakt!</h2><div id="vid"></div><p>${esc(C.wens)}</p><p class="slot">${esc(C.slot)}</p><p><b>${esc(C.afzender)}</b></p>${C.ps?`<p class="ps">${esc(C.ps)}</p>`:''}</div>
   <p class="time">Jij kraakte de kluis in ${tijd}, met ${S.hints} ${S.hints===1?'hint':'hints'}.</p>
   <a class="btn wa" href="${wa(`Gelukt! 🎁 Ik heb de Kerstkluis gekraakt in ${tijd} met ${S.hints} hints.`)}" target="_blank" rel="noopener">${waIcon} Laat ons weten dat het gelukt is</a>
+  <div class="extra" id="extra">
+    <p class="ooh">Ooh, kijk eens… onder in de kluis ligt nog een brief.</p>
+    <button class="envelop" id="env" aria-label="Open de tweede brief">${seal('bal')}<span>Tik om te openen</span></button>
+  </div>
   <div class="row" style="justify-content:center"><button class="ghost" id="again">Opnieuw beginnen</button></div>`;
+  $('env').onclick=()=>{const link=location.origin+location.pathname;
+    $('extra').innerHTML=`<div class="letter tester">${seal('bal')}<h2>Psst… nog één ding</h2>
+      <p>Vond je dit leuk? Er komen nog meer escape rooms aan. Voordat ze echt online gaan, zoeken we <b>testers</b>: mensen die ze als eerste mogen spelen en eerlijk vertellen wat ze ervan vinden.</p>
+      <p>Doe je mee? En ken je nog meer puzzelaars? Hoe meer testers, hoe beter de spellen worden.</p>
+      <form id="tf" class="testerform"><label for="tmail">Je e-mailadres</label>
+        <input type="email" id="tmail" required placeholder="naam@voorbeeld.nl" autocomplete="email">
+        <button class="btn wa">${waIcon} Ik wil tester worden</button>
+        <p class="klein">Je e-mailadres gaat via WhatsApp naar ons en gebruiken we alleen om je uit te nodigen voor nieuwe test-spellen.</p></form>
+      <button class="go deel" id="deel">Deel met vrienden</button>
+      <p class="klein" id="gedeeld"></p></div>`;
+    $('tf').onsubmit=e=>{e.preventDefault();const m=$('tmail').value.trim();
+      window.open(wa(`Ik heb de Kerstkluis gespeeld en wil graag tester worden voor de volgende escape rooms! 🔍\nMijn e-mailadres: ${m}`),'_blank','noopener');
+      $('gedeeld').textContent='Dank je wel! Verstuur het berichtje in WhatsApp, dan zetten we je op de lijst.'};
+    $('deel').onclick=async()=>{const t='Ik heb De Kerstkluis gekraakt! Speel hem ook, en schrijf je in als tester voor de volgende escape rooms:';
+      if(navigator.share){try{await navigator.share({title:'De Kerstkluis',text:t,url:link})}catch(e){}}
+      else window.open('https://wa.me/?text='+encodeURIComponent(t+' '+link),'_blank','noopener')};
+    $('extra').scrollIntoView({behavior:'smooth',block:'start'})};
   $('again').onclick=()=>{S={step:0,max:0,start:0,end:0,hints:0,got:{}};save();burst=false;render()};
   burst=true;putVideo('vid',C.video.eind);
 }
