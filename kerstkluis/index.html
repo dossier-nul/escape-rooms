@@ -360,8 +360,8 @@ keuken(){
   const N=9,MAX=3;let pos,cand,left,log,pick,beam,heavy;
   const fresh=()=>{heavy=Math.floor(Math.random()*N);pos=Array(N).fill(0);cand=[...Array(N).keys()];left=MAX;log=[];pick=false;beam=0};fresh();
   const h=hints(['Leg op beide schalen evenveel mannetjes. Is de weegschaal in evenwicht? Dan zit het muntje in een mannetje dat nog op tafel ligt.','Begin met 4 mannetjes links en 4 rechts. Kijk welke kant zakt, en ga met die groep verder.'],'de peperkoekmannetjes');
-  app.innerHTML=`<p class="room">Dossier II · De keuken</p><h2>Het gouden muntje</h2>
-  <p class="verhaal">Oma bakte negen peperkoekmannetjes. In één ervan heeft ze een gouden muntje gebakken, en dat mannetje is <b>een heel klein beetje zwaarder</b>.</p>
+  app.innerHTML=`${scene('keuken','Oma’s keuken in het postkantoor: een oude koperen weegschaal en een bord met negen peperkoekmannetjes op een houten tafel, naast een deegroller en een handgeschreven recept','Dossier II · De keuken','Het gouden muntje')}
+  <p class="verhaal">Het ruikt naar kaneel in oma’s keuken. Ze bakte negen peperkoekmannetjes. In één ervan heeft ze een gouden muntje gebakken, en dat mannetje is <b>een heel klein beetje zwaarder</b>.</p>
   <div class="taak"><p>Zoek het zware mannetje met de oude weegschaal. Je mag maar <b>drie keer wegen</b>!</p></div>
   <svg class="scale" viewBox="0 0 300 150" aria-hidden="true">
     <path d="M150 60v75M115 140h70" stroke="#c9a23e" stroke-width="8" stroke-linecap="round"/>
