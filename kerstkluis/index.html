@@ -227,7 +227,7 @@ body.oncover header,body.oncover main{display:none}
 .cover{position:fixed;inset:0;z-index:40;display:flex;justify-content:center;overflow:hidden;background:#120c07}
 .cover::before{content:"";position:absolute;inset:-40px;background:url(beelden/cover.webp) center/cover;filter:blur(28px) brightness(.45)}
 .cover-in{position:relative;height:100%;width:min(100%,calc(100dvh*9/16));overflow:hidden;box-shadow:0 0 60px #000}
-.cover img{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer;animation:kb 24s ease-in-out infinite alternate}
+.cover img{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer;}
 @keyframes kb{to{transform:scale(1.06)}}
 .cover-voet{position:absolute;left:0;right:0;bottom:0;padding:90px 22px calc(max(16px,env(safe-area-inset-bottom)) + 11vh);background:linear-gradient(transparent,#0d0805cc 45%,#0d0805e6);text-align:center}
 .cover .go{max-width:420px;animation:pop .6s .6s both}
@@ -337,12 +337,16 @@ function zakOpen(){const n=ZAK.filter(([k])=>S.got[k]).length;const d=document.c
 function dots(){zakKnop();$('dots').innerHTML=steps.slice(1,7).map((_,i)=>`<i class="${S.step>i+1?'on':''}"></i>`).join('')}
 // tussenfilmpje bij de eerste keer dat je een nieuwe kamer binnenkomt (tussen-1.mp4 = voordeur -> woonkamer, ... tussen-5.mp4 = zolder -> kelder)
 function go(n){const first=n>(S.max||0);stopMorse();if(first&&n>=2&&n<=6)interlude(`tussen-${n-1}.mp4`,()=>show(n));else show(n)}
+let laden=0;
 async function interlude(f,done){
-  if(!await has(f))return done();
-  const d=document.createElement('div');d.className='tussen';
+  laden++;const ok=await has(f);laden--;
+  if(!ok)return done();
+  const vorige=document.querySelector('.tussen');
+  const d=document.createElement('div');d.className='tussen';if(vorige)d.style.animation='none';
   d.innerHTML=`${vid(f,true)}<button class="ghost" id="skip">Overslaan ›</button>`;document.body.appendChild(d);
+  if(vorige)vorige.remove();
   const v=d.querySelector('video');v.removeAttribute('controls');
-  let gone=false;const end=()=>{if(gone)return;gone=true;v.pause();done();setTimeout(()=>d.remove(),700)};
+  let gone=false;const end=()=>{if(gone)return;gone=true;v.pause();done();const weg=()=>{if(laden>0)return setTimeout(weg,100);d.remove()};setTimeout(weg,700)};
   v.onended=end;d.querySelector('#skip').onclick=end;v.play().catch(()=>{v.setAttribute('controls','')});
 }
 function show(n){S.step=n;S.max=Math.max(S.max||0,n);if(n===1&&!S.start)S.start=Date.now();if(n===7&&!S.end){S.end=Date.now();sfx('kluis')}busy=0;save();render();sync();window.scrollTo(0,0)}
@@ -376,10 +380,12 @@ intro(){
     document.body.classList.add('oncover');app.innerHTML='';
     const c=document.createElement('div');c.className='cover';c.id='cover';
     c.innerHTML=`<div class="cover-in"><img src="beelden/cover.webp" alt="Een kerstpakket van het Noordpool Postkantoor op een oud bureau, met postzegels, lakzegels, een loep en een sleutel">
-      <div class="cover-voet"><button class="go" id="open">${S.start?'Verder spelen':'Open het pakket'}</button></div></div>`;
+      <div class="cover-voet"><button class="go" id="open">${S.start?'Verder spelen':'Er is post voor je'}</button></div></div>`;
     document.body.appendChild(c);
-    const open=()=>{if(opened)return;opened=true;sfx('gevonden');c.classList.add('opening');
-      setTimeout(()=>{c.remove();document.body.classList.remove('oncover');if(S.start)go(Math.max(1,S.max||0));else interlude(C.video.intro,()=>interlude(C.video.brief,()=>{render();sync()}))},1100)};
+    const open=()=>{if(opened)return;opened=true;
+      const weg=()=>{c.remove();document.body.classList.remove('oncover')};
+      if(S.start){weg();go(Math.max(1,S.max||0))}
+      else{interlude(C.video.intro,()=>interlude(C.video.brief,()=>{render();sync()}));setTimeout(weg,400)}};
     $('open').onclick=open;c.querySelector('img').onclick=open;return;
   }
   app.innerHTML=`<div class="letter brief">${seal('ster')}
