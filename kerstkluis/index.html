@@ -175,7 +175,7 @@ const C={
   afzender:'Liefs van ons allemaal',
   // VIDEO EN GELUID: zet de bestanden in de map 'media' met precies deze namen.
   // Ontbreekt een bestand, dan slaat het spel het over (bij een hint verschijnt dan de geschreven hint).
-  video:{intro:'intro.mp4',eind:'eind.mp4'},
+  video:{intro:'intro.mp4',brief:'brief.mp4',eind:'eind.mp4'},
   hintVideo:{deur:['hint-deur-1.mp4','hint-deur-2.mp4'],boom:['hint-boom-1.mp4','hint-boom-2.mp4'],keuken:['hint-keuken-1.mp4','hint-keuken-2.mp4'],
              radio:['hint-radio-1.mp4','hint-radio-2.mp4'],zolder:['hint-zolder-1.mp4','hint-zolder-2.mp4'],kluis:['hint-kluis-1.mp4','hint-kluis-2.mp4']},
   geluid:{muziek:'muziek.mp3',gevonden:'gevonden.mp3',kluis:'kluis-open.mp3'}
@@ -234,8 +234,8 @@ async function interlude(f,done){
   const d=document.createElement('div');d.className='tussen';
   d.innerHTML=`${vid(f,true)}<button class="ghost" id="skip">Overslaan ›</button>`;document.body.appendChild(d);
   const v=d.querySelector('video');v.removeAttribute('controls');
-  let gone=false;const end=()=>{if(gone)return;gone=true;v.pause();d.remove();done()};
-  v.onended=end;$('skip').onclick=end;v.play().catch(()=>{v.setAttribute('controls','')});
+  let gone=false;const end=()=>{if(gone)return;gone=true;v.pause();done();setTimeout(()=>d.remove(),700)};
+  v.onended=end;d.querySelector('#skip').onclick=end;v.play().catch(()=>{v.setAttribute('controls','')});
 }
 function show(n){S.step=n;S.max=Math.max(S.max||0,n);if(n===1&&!S.start)S.start=Date.now();if(n===7&&!S.end){S.end=Date.now();sfx('kluis')}busy=0;save();render();sync();window.scrollTo(0,0)}
 
@@ -266,7 +266,7 @@ intro(){
       <div class="cover-voet">${naam?`<p class="voor">Voor ${esc(naam)}</p>`:''}<button class="go" id="open">${S.start?'Verder spelen':'Open het pakket'}</button></div></div>`;
     document.body.appendChild(c);
     const open=()=>{if(opened)return;opened=true;sfx('gevonden');c.classList.add('opening');
-      setTimeout(()=>{c.remove();document.body.classList.remove('oncover');if(S.start)go(Math.max(1,S.max||0));else{render();sync()}},1100)};
+      setTimeout(()=>{c.remove();document.body.classList.remove('oncover');if(S.start)go(Math.max(1,S.max||0));else interlude(C.video.intro,()=>interlude(C.video.brief,()=>{render();sync()}))},1100)};
     $('open').onclick=open;c.querySelector('img').onclick=open;return;
   }
   app.innerHTML=`<div class="letter brief">${seal('ster')}
@@ -277,14 +277,14 @@ intro(){
   <p class="lead">Houd je kerstkaart bij de hand, die heb je nodig! Reken op een half uurtje puzzelen. Kom je vast te zitten, dan helpen onze hints je verder.</p>
   <p class="sign">Met warme groet,<br><i>Postmeester Gijs Sneeuwberg</i></p></div>
   <button class="go" id="next">Start het avontuur</button>`;
-  $('next').onclick=()=>interlude(C.video.intro,()=>go(1));
+  $('next').onclick=()=>go(1);
 },
 
 deur(){
   const h=hints(['Het wachtwoord staat niet in deze app, maar op je papieren kerstkaart.','Kijk eens goed naar de krans. Wat hangt er helemaal bovenaan, en wat schijnt er in het raam? Staat dat ook op je kaart?',`Lees het rijmpje op je kaart nog eens, maar dan alleen de eerste letter van elke regel, van boven naar beneden. Samen vormen ze een woord van ${C.woord.length} letters.`],'de voordeur');
   const n=C.woord.length;
-  app.innerHTML=`${scene('voordeur','Een groene voordeur in de sneeuw, met een kerstkrans met een gouden ster en een koperen hangslot','Aankomst · De voordeur','Op slot!')}
-  <p>Je staat voor de deur van het huis. Aan de krans hangt een koperen hangslot met ${n} letterschijfjes. Op een klein labeltje staat: <i>"Alleen wie de kaart goed bekijkt, mag naar binnen."</i></p>
+  app.innerHTML=`${scene('voordeur','De voordeur van het Noordpool Postkantoor in de sneeuw, met een kerstkrans met een gouden ster en een koperen hangslot','Aankomst · De voordeur','Op slot!')}
+  <p>Je staat voor de deur van het Noordpool Postkantoor. Aan de krans hangt een koperen hangslot met ${n} letterschijfjes. Op een klein labeltje staat: <i>"Alleen wie de kaart goed bekijkt, mag naar binnen."</i></p>
   <form id="f" class="slot"><div class="dials" role="group" aria-label="Wachtwoord, ${n} letters">${Array.from({length:n},(_,i)=>`<input class="dial" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Letter ${i+1}">`).join('')}</div><button class="go">Deur openen</button></form>
   <div class="msg" id="msg"></div>${h.html}`;
   h.bind();
