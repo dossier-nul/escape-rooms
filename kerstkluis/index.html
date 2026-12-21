@@ -139,9 +139,23 @@ details summary{font-family:var(--disp);letter-spacing:.03em}
 .log{font-size:16px;margin-top:10px}
 .log div{padding:6px 10px;margin-top:6px}
 /* radio */
-.radio{display:block;width:100%;max-width:360px;margin:6px auto 0}
-#lamp{transition:fill .05s}
-#lamp.on{fill:#ffe9a0;filter:drop-shadow(0 0 12px #ffd25a)}
+.radiofoto{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden}
+.radiofoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#lamp{position:absolute;left:var(--lx,70%);top:var(--ly,60%);width:var(--lr,5%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity .04s;background:radial-gradient(circle,#fff6d0 0,#ffd25a 35%,#ff9d2a88 60%,transparent 72%);mix-blend-mode:screen;box-shadow:0 0 18px 8px #ffb84a88,0 0 60px 20px #ff9d2a44}
+#lamp.on{opacity:1}
+.radiofoto::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--lx,70%) var(--ly,60%),#ffb84a33,transparent 40%);opacity:0;transition:opacity .04s;pointer-events:none}
+.radiofoto:has(#lamp.on)::after{opacity:1}
+.vergeeld{margin:16px auto 0;max-width:420px;padding:14px 16px 16px;border-radius:3px 6px 4px 7px;background:radial-gradient(ellipse at 30% 20%,#f3e2b5,#e2c88d 60%,#c9a66a);color:#3b2410;box-shadow:0 6px 14px #0006,inset 0 0 22px #9a6b2a66;transform:rotate(-1.2deg);position:relative}
+.vergeeld::before{content:"";position:absolute;top:-9px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ff9a9a 0,#d0202c 28%,#8a0f18 70%,#5a070d);box-shadow:3px 5px 4px #0006,inset -2px -2px 3px #0005;z-index:1}
+.vergeeld::after{content:"";position:absolute;top:6px;left:50%;width:7px;height:4px;margin-left:2px;border-radius:50%;background:#0003;filter:blur(1px)}
+.vergeeld summary::after{content:"Tik om open te vouwen ▾";display:block;width:max-content;margin:10px auto 0;padding:6px 14px;border-radius:999px;border:1px solid #8a642099;background:#fff8e466;font:600 14px/1 var(--body,Georgia),serif;letter-spacing:.02em;color:#6b3a12;box-shadow:0 1px 3px #0002}
+.vergeeld[open] summary::after{content:"Tik om dicht te vouwen ▴"}
+.vergeeld:not([open]){background:linear-gradient(180deg,transparent 49%,#9a6b2a40 50%,transparent 52%),radial-gradient(ellipse at 30% 20%,#f3e2b5,#e2c88d 60%,#c9a66a)}
+.vergeeld summary{cursor:pointer;font:400 17px/1.3 var(--disp);text-align:center;list-style:none;color:#5e2a12}
+.vergeeld summary::-webkit-details-marker{display:none}
+.vergeeld[open] summary{margin-bottom:10px;border-bottom:1px dashed #8a6420aa;padding-bottom:8px}
+.vergeeld .morse{font-family:"Courier New",monospace;font-size:15px}
+.vergeeld .morse b{color:#8a1018}
 .morse{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px 10px;font-size:16px}
 .morse span b{display:inline-block;width:1.3em;font-family:var(--disp)}
 /* sokken */
@@ -446,19 +460,14 @@ keuken(){
 
 radio(){
   const h=hints(['Kort piepje = punt, lang piepje = streep. Na elke letter is er een korte stilte, na het hele woord een lange.',`Het woord heeft ${C.morse.length} letters en heeft met het weer te maken. Zet de radio op "langzaam" en schrijf mee op papier.`],'de radio');
-  app.innerHTML=`<p class="room">Dossier III · De werkkamer</p><h2>De oude radio</h2>
+  app.innerHTML=`${scene('werkkamer','De werkkamer van de postmeester: een oude houten radio met een gloeiend lampje op een eikenhouten bureau, een seinsleutel, brieven met lakzegels, een olielamp en aan de muur een vergeeld briefje met morsetekens','Dossier III · De werkkamer','De oude radio')}
   <p class="verhaal">Op het bureau van de postmeester staat een oude radio. Uit de luidspreker komt een vreemd gepiep en het lampje knippert mee. Iemand probeert een bericht te sturen…</p>
   <div class="taak"><p>Zet de radio aan, luister naar het gepiep en ontcijfer het woord.</p></div>
-  <svg class="radio" viewBox="0 0 300 170" aria-hidden="true">
-    <rect x="20" y="30" width="260" height="130" rx="22" fill="#7a4a2a"/><rect x="34" y="44" width="150" height="102" rx="12" fill="#3b2314"/>
-    ${Array.from({length:7},(_,i)=>`<path d="M46 ${58+i*13}h126" stroke="#5d3a22" stroke-width="5" stroke-linecap="round"/>`).join('')}
-    <circle cx="232" cy="72" r="22" fill="#d9b77a"/><circle cx="232" cy="125" r="16" fill="#d9b77a"/>
-    <circle id="lamp" cx="232" cy="72" r="13" fill="#5a4120"/>
-    <path d="M70 30L40 4M230 30l30-26" stroke="#9aa5ae" stroke-width="4" stroke-linecap="round"/></svg>
+  <div class="weegbak"><div class="radiofoto" id="radiofoto" style="--lx:62.6%;--ly:70.7%;--lr:6%"><img src="beelden/radio.webp" alt="De oude houten radio van de postmeester, met een stoffen luidspreker, een koperen afstemschaal en een klein oranje lampje"><span id="lamp"></span></div></div>
   <div class="row"><button class="go" id="play" style="margin-top:6px">Zet de radio aan</button></div>
   <div class="row"><button class="ghost" id="slow">Snelheid: normaal</button><button class="ghost" id="snd">Geluid: aan</button></div>
-  <details class="paper" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Op de muur hangt een vergeeld briefje</summary>
-   <div class="morse" style="margin-top:8px">${Object.entries(MO).map(([k,v])=>`<span><b>${k}</b>${v.replace(/\./g,'•').replace(/-/g,'—')}</span>`).join('')}</div></details>
+  <details class="vergeeld"><summary>Aan de muur hangt een vergeeld briefje</summary>
+   <div class="morse">${Object.entries(MO).map(([k,v])=>`<span><b>${k}</b>${v.replace(/\./g,'•').replace(/-/g,'—')}</span>`).join('')}</div></details>
   <form id="f"><input type="text" id="in" placeholder="Welk woord hoor je?" autocomplete="off" spellcheck="false"><button class="go">Dit is het bericht!</button></form>
   <div class="msg" id="msg"></div><div id="out"></div>${h.html}`;
   h.bind();
