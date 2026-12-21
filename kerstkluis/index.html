@@ -128,6 +128,21 @@ details summary{font-family:var(--disp);letter-spacing:.03em}
 .tussen video{width:100%;height:100%;max-height:none;object-fit:contain;margin:0;border-radius:0;box-shadow:none;background:#000}
 .tussen #skip{position:absolute;right:16px;bottom:max(20px,env(safe-area-inset-bottom));background:#0008;color:#f1e4c6;border-color:#f1e4c655;backdrop-filter:blur(4px)}
 @keyframes fade{from{opacity:0}}
+body.oncover header,body.oncover main{display:none}
+.cover{position:fixed;inset:0;z-index:40;display:flex;justify-content:center;overflow:hidden;background:#120c07}
+.cover::before{content:"";position:absolute;inset:-40px;background:url(beelden/cover.webp) center/cover;filter:blur(28px) brightness(.45)}
+.cover-in{position:relative;height:100%;width:min(100%,calc(100dvh*9/16));overflow:hidden;box-shadow:0 0 60px #000}
+.cover img{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer;animation:kb 24s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.06)}}
+.cover-voet{position:absolute;left:0;right:0;bottom:0;padding:70px 22px max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0d0805d9 50%);text-align:center}
+.cover .go{max-width:420px;animation:pop .6s .6s both}
+.voor{margin:0 0 2px;color:#f1e4c6;font:italic 24px/1.2 'EB Garamond',Georgia,serif;text-shadow:0 2px 8px #000}
+.cover.opening img{animation:none;transform:scale(2.6);opacity:0;transition:transform 1.1s cubic-bezier(.55,0,.8,.3),opacity 1.1s ease-in}
+.cover.opening .cover-voet{opacity:0;transition:opacity .25s}
+.brief{text-align:left;margin-top:44px;animation-delay:.1s}
+.brief h2{text-align:left;font-size:clamp(28px,8vw,36px)}.brief h2::after{margin:8px 0 0}
+.brief p{font-size:19px}
+.sign{margin-top:18px;text-align:right}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -186,11 +201,11 @@ const MEDIA='media/',known={};
 async function has(f){if(!f)return false;if(f in known)return known[f];try{const r=await fetch(MEDIA+f,{method:'HEAD'});known[f]=r.ok}catch(e){known[f]=false}return known[f]}
 const vid=(f,auto)=>`<video controls playsinline preload="metadata" ${auto?'autoplay':''} src="${MEDIA+esc(f)}"></video>`;
 async function putVideo(id,f){if(await has(f)){const el=$(id);if(el)el.innerHTML=vid(f)}}
-let mus=null,musOn=S.mus!==false,busy=0;
+let mus=null,musOn=S.mus!==false,busy=0,opened=false;
 async function initMusic(){if(!await has(C.geluid.muziek))return;mus=new Audio(MEDIA+C.geluid.muziek);mus.loop=true;mus.volume=.3;
   const b=$('mus');b.hidden=false;b.onclick=()=>{musOn=!musOn;S.mus=musOn;save();sync()};sync()}
 function sync(){const b=$('mus');if(b){b.setAttribute('aria-pressed',musOn);b.textContent=musOn?'♪ aan':'♪ uit'}
-  if(!mus)return;if(musOn&&!busy&&S.step>0)mus.play().catch(()=>{});else mus.pause()}
+  if(!mus)return;if(musOn&&!busy&&(S.step>0||opened))mus.play().catch(()=>{});else mus.pause()}
 function hush(on){busy=Math.max(0,busy+(on?1:-1));sync()}
 document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO')hush(true)},true);
 ['pause','ended'].forEach(t=>document.addEventListener(t,e=>{if(e.target.tagName==='VIDEO'&&!e.target.dataset.q){e.target.dataset.q=1;setTimeout(()=>delete e.target.dataset.q,50);hush(false)}},true));
@@ -228,13 +243,25 @@ const man=n=>`<svg viewBox="0 0 44 50" aria-hidden="true"><g fill="#b8682f"><cir
 
 const R={
 intro(){
-  app.innerHTML=`<img class="hero" src="beelden/kluis.webp" alt="">
-  <p style="text-align:center"><span class="stamp">Noordpool Postkantoor<br>Afdeling Kerstpost</span></p>
-  <h1>${naam?`Hoi ${esc(naam)}!`:'Welkom!'}</h1>
-  <p>Het Noordpool Postkantoor heeft een kerstverrassing voor jou bezorgd. Wij hebben hem veilig opgeborgen in onze oude kluis, maar de code is in stukjes verstopt, verspreid over vier kamers.</p>
-  <p class="lead">Zoek de briefjes, kraak de kluis. Houd je kerstkaart bij de hand, die heb je nodig! Reken op een half uurtje puzzelen. Kom je vast te zitten, dan hebben wij wat videotips voor je klaargezet.</p>
-  <button class="go" id="next">${S.start?'Verder spelen':'Start het avontuur'}</button>`;
-  $('next').onclick=()=>{if(!S.start)interlude(C.video.intro,()=>go(1));else go(Math.max(1,S.max||0))};
+  if(!opened){
+    document.body.classList.add('oncover');app.innerHTML='';
+    const c=document.createElement('div');c.className='cover';c.id='cover';
+    c.innerHTML=`<div class="cover-in"><img src="beelden/cover.webp" alt="Een kerstpakket van het Noordpool Postkantoor op een oud bureau, met postzegels, lakzegels, een loep en een sleutel">
+      <div class="cover-voet">${naam?`<p class="voor">Voor ${esc(naam)}</p>`:''}<button class="go" id="open">${S.start?'Verder spelen':'Open het pakket'}</button></div></div>`;
+    document.body.appendChild(c);
+    const open=()=>{if(opened)return;opened=true;sfx('gevonden');c.classList.add('opening');
+      setTimeout(()=>{c.remove();document.body.classList.remove('oncover');if(S.start)go(Math.max(1,S.max||0));else{render();sync()}},1100)};
+    $('open').onclick=open;c.querySelector('img').onclick=open;return;
+  }
+  app.innerHTML=`<div class="letter brief">${seal('ster')}
+  <p style="text-align:center;margin:0"><span class="stamp">Noordpool Postkantoor<br>Afdeling Kerstpost</span></p>
+  <h2>${naam?`Beste ${esc(naam)},`:'Beste kerstpostontvanger,'}</h2>
+  <p>Dit pakket is voor jou. Er zit geen gewoon cadeau in, maar een heel bijzondere kerstwens. Die bewaren wij veilig in onze oude kluis.</p>
+  <p>De code van de kluis hebben we in vier verzegelde briefjes door het huis verstopt. Vind ze alle vier, en de kluis gaat open.</p>
+  <p class="lead">Houd je kerstkaart bij de hand, die heb je nodig! Reken op een half uurtje puzzelen. Kom je vast te zitten, dan helpen onze hints je verder.</p>
+  <p class="sign">Met warme groet,<br><i>Postmeester Gijs Sneeuwberg</i></p></div>
+  <button class="go" id="next">Start het avontuur</button>`;
+  $('next').onclick=()=>interlude(C.video.intro,()=>go(1));
 },
 
 deur(){
