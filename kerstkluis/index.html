@@ -168,7 +168,7 @@ main:has(.scene) .nav button{background:#0d0805a6;color:#f1e4c6;border:1px solid
 {
 /* ================= PAS HIER JULLIE EIGEN TEKSTEN AAN ================= */
 const C={
-  woord:'STER',          // wachtwoord dat op de papieren kaart verstopt zit
+  woord:'STER',          // wachtwoord: op de papieren kaart staan een ster en een rijmpje waarvan de eerste letters STER vormen
   morse:'SNEEUW',        // woord dat de oude radio in morse uitzendt
   tel:'',                // jullie WhatsApp-nummer, bijv. '31612345678' (leeg = speler kiest zelf het contact)
   wens:'Bedankt voor alle mooie momenten dit jaar. We wensen je warme feestdagen en een gezond, gelukkig en avontuurlijk 2027!',
@@ -281,7 +281,7 @@ intro(){
 },
 
 deur(){
-  const h=hints(['Het wachtwoord staat niet in deze app, maar op je papieren kerstkaart.','Kijk eens goed naar de krans. Wat hangt er helemaal bovenaan, en wat schijnt er in het raam? Zoek dat ook op je kaart.',`Bij de tekening op je kaart staan losse letters. Samen vormen ze het woord dat bij de krans hoort. Het heeft ${C.woord.length} letters.`],'de voordeur');
+  const h=hints(['Het wachtwoord staat niet in deze app, maar op je papieren kerstkaart.','Kijk eens goed naar de krans. Wat hangt er helemaal bovenaan, en wat schijnt er in het raam? Staat dat ook op je kaart?',`Lees het rijmpje op je kaart nog eens, maar dan alleen de eerste letter van elke regel, van boven naar beneden. Samen vormen ze een woord van ${C.woord.length} letters.`],'de voordeur');
   const n=C.woord.length;
   app.innerHTML=`${scene('voordeur','Een groene voordeur in de sneeuw, met een kerstkrans met een gouden ster en een koperen hangslot','Aankomst · De voordeur','Op slot!')}
   <p>Je staat voor de deur van het huis. Aan de krans hangt een koperen hangslot met ${n} letterschijfjes. Op een klein labeltje staat: <i>"Alleen wie de kaart goed bekijkt, mag naar binnen."</i></p>
