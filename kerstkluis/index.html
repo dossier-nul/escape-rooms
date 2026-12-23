@@ -607,20 +607,23 @@ eind(){
   <p class="time">Jij kraakte de kluis in ${tijd}, met ${S.hints} ${S.hints===1?'hint':'hints'}.</p>
   <a class="btn wa" href="${mailto('De Kerstkluis is gekraakt!',`Gelukt! 🎁 Ik heb de Kerstkluis gekraakt in ${tijd} met ${S.hints} ${S.hints===1?'hint':'hints'}.`)}">${mailIcon} Laat ons weten dat het gelukt is</a>
   <div class="extra" id="extra">
-    <p class="ooh">Ooh, kijk eens… onder in de kluis ligt nog een brief.</p>
+    <p class="ooh">Wacht eens… onder in de kluis ligt nog een brief. Deze komt niet van de Noordpool.</p>
     <button class="envelop" id="env" aria-label="Open de tweede brief">${seal('bal')}<span>Tik om te openen</span></button>
   </div>
   <div class="row" style="justify-content:center"><button class="ghost" id="again">Opnieuw beginnen</button></div>`;
   voorladen(C.video.brief2);
   // eerst de detective, daarna gaat de brief open
   $('env').onclick=()=>interlude(C.video.brief2,()=>{const link=location.origin+location.pathname;
-    $('extra').innerHTML=`<div class="letter tester">${seal('bal')}<h2>Psst… nog één ding</h2>
-      <p>Vond je dit leuk? Er komen nog meer escape rooms aan. Voordat ze echt online gaan, zoeken we <b>testers</b>: mensen die ze als eerste mogen spelen en eerlijk vertellen wat ze ervan vinden.</p>
-      <p>Doe je mee? En ken je nog meer puzzelaars? Hoe meer testers, hoe beter de spellen worden.</p>
+    $('extra').innerHTML=`<div class="letter tester">${seal('bal')}<p style="text-align:center;margin:0 0 14px"><span class="stamp">Vertrouwelijk</span></p><h2 style="text-align:center">Dossier Nul</h2>
+      <p>Jij kraakte de kluis. Dat is niet onopgemerkt gebleven.</p>
+      <p>Er ligt een dossier op mijn bureau dat officieel niet bestaat. Het staat in geen enkel archief en niemand wil erover praten. Alleen kom ik er niet uit. Ik zoek mensen die goed kijken, en dat kun jij.</p>
+      <p><b>Dossier Nul</b> is onze nieuwe escape room en hij is nog geheim. Voordat hij online gaat, zoeken we <b>testers</b>: jij speelt als een van de eersten en vertelt ons eerlijk wat je ervan vindt.</p>
+      <p>Durf jij het dossier te openen?</p>
       <form id="tf" class="testerform"><label for="tmail">Je e-mailadres</label>
         <input type="email" id="tmail" required placeholder="naam@voorbeeld.nl" autocomplete="email">
         <button class="btn wa">${mailIcon} Ik wil tester worden</button>
-        <p class="klein">Er opent een mailtje aan ons dat je zelf verstuurt. Gebeurt er niets? Mail dan naar <b>${C.mail}</b>. We gebruiken je e-mailadres alleen om je uit te nodigen voor nieuwe test-spellen.</p></form>
+        <p class="klein">Er opent een mailtje aan ons dat je zelf verstuurt. Gebeurt er niets? Mail dan naar <b>${C.mail}</b>. We gebruiken je e-mailadres alleen om je uit te nodigen voor nieuwe testspellen.</p></form>
+      <p>Ken je nog iemand met speurzin? Stuur de Kerstkluis dan door.</p>
       <button class="go deel" id="deel">Deel met vrienden</button>
       <p class="klein" id="gedeeld"></p></div>`;
     $('tf').onsubmit=e=>{e.preventDefault();const m=$('tmail').value.trim();
