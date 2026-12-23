@@ -274,7 +274,7 @@ main:has(.scene) .nav button{background:#0d0805a6;color:#f1e4c6;border:1px solid
 const C={
   woord:'STER',          // wachtwoord: op de papieren kaart staan een ster en een rijmpje waarvan de eerste letters STER vormen
   morse:'SNEEUW',        // woord dat de oude radio in morse uitzendt
-  tel:'',                // jullie WhatsApp-nummer, bijv. '31612345678' (leeg = speler kiest zelf het contact)
+  mail:'dossier-nul@proton.me', // hier komen de berichtjes en aanmeldingen van testers binnen
   wens:'Zelfs het noorderlicht hield even zijn adem in toen jij de kluis opende. We wensen je een nieuw jaar vol raadsels om te kraken, deuren die op een kier staan en avonturen die net om de hoek op je wachten.',
   slot:'Fijne feestdagen en een gelukkig nieuw raadseljaar!',
   ps:'',
@@ -302,8 +302,8 @@ const $=id=>document.getElementById(id);
 const naam=decodeURIComponent(location.hash.slice(1)).split(/[-_ ]+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
-const wa=t=>`https://wa.me/${C.tel.replace(/\D/g,'')}?text=${encodeURIComponent(t)}`;
-const waIcon='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
+const mailto=(o,t)=>`mailto:${C.mail}?subject=${encodeURIComponent(o)}&body=${encodeURIComponent(t)}`;
+const mailIcon='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>';
 
 const I={
 ster:'<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1.5-9 8 2.6 12L20 29.5 9.4 35.5 12 23.5l-9-8L15 14z" fill="#f2b632" stroke="#9a6a10" stroke-width="1.5"/></svg>',
@@ -605,7 +605,7 @@ eind(){
   app.innerHTML=`<div class="cadeau" aria-hidden="true"><img src="beelden/cadeau-dicht.webp" alt=""><img class="open" src="beelden/cadeau-open.webp" alt=""></div>
   <div class="letter">${seal('ster')}<h2>Gekraakt!</h2><div id="vid"></div><p>${esc(C.wens)}</p><p class="slot">${esc(C.slot)}</p><p><b>${esc(C.afzender)}</b></p>${C.ps?`<p class="ps">${esc(C.ps)}</p>`:''}</div>
   <p class="time">Jij kraakte de kluis in ${tijd}, met ${S.hints} ${S.hints===1?'hint':'hints'}.</p>
-  <a class="btn wa" href="${wa(`Gelukt! 🎁 Ik heb de Kerstkluis gekraakt in ${tijd} met ${S.hints} hints.`)}" target="_blank" rel="noopener">${waIcon} Laat ons weten dat het gelukt is</a>
+  <a class="btn wa" href="${mailto('De Kerstkluis is gekraakt!',`Gelukt! 🎁 Ik heb de Kerstkluis gekraakt in ${tijd} met ${S.hints} ${S.hints===1?'hint':'hints'}.`)}">${mailIcon} Laat ons weten dat het gelukt is</a>
   <div class="extra" id="extra">
     <p class="ooh">Ooh, kijk eens… onder in de kluis ligt nog een brief.</p>
     <button class="envelop" id="env" aria-label="Open de tweede brief">${seal('bal')}<span>Tik om te openen</span></button>
@@ -619,13 +619,13 @@ eind(){
       <p>Doe je mee? En ken je nog meer puzzelaars? Hoe meer testers, hoe beter de spellen worden.</p>
       <form id="tf" class="testerform"><label for="tmail">Je e-mailadres</label>
         <input type="email" id="tmail" required placeholder="naam@voorbeeld.nl" autocomplete="email">
-        <button class="btn wa">${waIcon} Ik wil tester worden</button>
-        <p class="klein">Je e-mailadres gaat via WhatsApp naar ons en gebruiken we alleen om je uit te nodigen voor nieuwe test-spellen.</p></form>
+        <button class="btn wa">${mailIcon} Ik wil tester worden</button>
+        <p class="klein">Er opent een mailtje aan ons dat je zelf verstuurt. Gebeurt er niets? Mail dan naar <b>${C.mail}</b>. We gebruiken je e-mailadres alleen om je uit te nodigen voor nieuwe test-spellen.</p></form>
       <button class="go deel" id="deel">Deel met vrienden</button>
       <p class="klein" id="gedeeld"></p></div>`;
     $('tf').onsubmit=e=>{e.preventDefault();const m=$('tmail').value.trim();
-      window.open(wa(`Ik heb de Kerstkluis gespeeld en wil graag tester worden voor de volgende escape rooms! 🔍\nMijn e-mailadres: ${m}`),'_blank','noopener');
-      $('gedeeld').textContent='Dank je wel! Verstuur het berichtje in WhatsApp, dan zetten we je op de lijst.'};
+      location.href=mailto('[TESTER] Aanmelding Dossier Nul',`Hoi! Ik wil graag tester worden voor de volgende escape rooms.\n\nE-mail: ${m}\nGespeeld: De Kerstkluis\nTijd: ${tijd}\nHints: ${S.hints}`); // vast onderwerp en vaste regels: hier start later de automation op
+      $('gedeeld').textContent='Dank je wel! Verstuur het mailtje dat nu opengaat, dan zetten we je op de lijst.'};
     $('deel').onclick=async()=>{const t='Ik heb De Kerstkluis gekraakt! Speel hem ook, en schrijf je in als tester voor de volgende escape rooms:';
       if(navigator.share){try{await navigator.share({title:'De Kerstkluis',text:t,url:link})}catch(e){}}
       else window.open('https://wa.me/?text='+encodeURIComponent(t+' '+link),'_blank','noopener')};
