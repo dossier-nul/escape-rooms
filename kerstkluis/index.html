@@ -401,6 +401,14 @@ function zakOpen(){const n=ZAK.filter(([k])=>S.got[k]).length;const d=document.c
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'){weg();document.removeEventListener('keydown',k)}})}
 function dots(){zakKnop();$('dots').innerHTML=steps.slice(1,7).map((_,i)=>`<i class="${S.step>i+1?'on':''}"></i>`).join('')}
 // tussenfilmpje bij de eerste keer dat je een nieuwe kamer binnenkomt (tussen-1.mp4 = voordeur -> woonkamer, ... tussen-5.mp4 = zolder -> kelder)
+// Anonieme teller (GoatCounter): geen cookies, geen namen of e-mailadressen. Valt hij uit, dan speelt het spel gewoon door.
+const telRij=[];window.goatcounter={no_onload:true};
+function stuur(v){if(window.goatcounter.count){try{window.goatcounter.count(v)}catch(e){}}else if(telRij.length<30)telRij.push(v)}
+function tel(naam){if(S.tel&&S.tel[naam])return;(S.tel=S.tel||{})[naam]=1;save();stuur({path:'kerstkluis: '+naam,title:naam,event:true})}
+const MIJLPAAL={2:'2 voordeur open',3:'3 lampjes opgelost',4:'4 peperkoek opgelost',5:'5 radio opgelost',6:'6 sokken opgelost',7:'7 kluis gekraakt'};
+stuur({path:location.pathname.replace(/index\.html$/,''),title:'De Kerstkluis'});
+{const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://dossiernul.goatcounter.com/count';
+  s.onload=()=>telRij.splice(0).forEach(stuur);document.head.appendChild(s)}
 function go(n){const first=n>(S.max||0);stopMorse();if(first&&n>=2&&n<=6)interlude(`tussen-${n-1}.mp4`,()=>show(n));else show(n)}
 function interlude(f,done){
   if(!f)return done();
@@ -428,7 +436,7 @@ function interlude(f,done){
     o.stop.abort();start(MEDIA+f)}); // trage verbinding: dan toch rechtstreeks afspelen
 }
 addEventListener('popstate',()=>{if(document.body.classList.contains('nulpagina')){document.querySelectorAll('.tussen').forEach(x=>x.remove());render();window.scrollTo(0,document.body.scrollHeight)}});
-function show(n){S.step=n;S.max=Math.max(S.max||0,n);if(n===1&&!S.start)S.start=Date.now();if(n===7&&!S.end)S.end=Date.now();busy=0;save();render();sync();window.scrollTo(0,0);if(n>=1&&n<=6)voorladen(n<6?`tussen-${n}.mp4`:C.video.eind)}
+function show(n){if(n===1&&!S.start){tel('1 begonnen');tel(T('taal Nederlands','taal Engels'))}if(MIJLPAAL[n]&&n>(S.max||0))tel(MIJLPAAL[n]);S.step=n;S.max=Math.max(S.max||0,n);if(n===1&&!S.start)S.start=Date.now();if(n===7&&!S.end)S.end=Date.now();busy=0;save();render();sync();window.scrollTo(0,0);if(n>=1&&n<=6)voorladen(n<6?`tussen-${n}.mp4`:C.video.eind)}
 
 function hints(list,room){
   let i=0,wait=false;const au=C.hintVideo[steps[S.step]]||[];
@@ -664,7 +672,7 @@ eind(){
   <div class="row" style="justify-content:center"><button class="ghost" id="again">${T(`Opnieuw beginnen`,`Start again`)}</button></div>`;
   voorladen(C.video.brief2);
   // eerst de detective, daarna gaat de brief open
-  $('env').onclick=()=>interlude(C.video.brief2,()=>{const link=location.origin+location.pathname+T('','?lang=en');
+  $('env').onclick=()=>{tel('8 Dossier Nul geopend');interlude(C.video.brief2,()=>{const link=location.origin+location.pathname+T('','?lang=en');
     document.body.classList.add('nulpagina');history.pushState({nul:1},'');
     app.innerHTML=`<button class="terug" id="terug">${T(`‹ Terug naar de kerstbrief`,`‹ Back to the Christmas letter`)}</button><div class="nul">${T(`<img class="kop" src="beelden/dossier-nul.webp" alt="Dossier Nul. Achter elk geheim schuilt een verhaal. Vertrouwelijk.">`,`<div class="nulkop"><img class="kop" src="beelden/dossier-nul-leeg.webp" alt="Dossier Nul"><p class="slagzin">Behind every secret lies a story.</p><span class="stempel">CONFIDENTIAL</span></div>`)}<div class="in">
       <p class="status">${T(`Dossier: 0<br>Status: bestaat officieel niet<br>Inzage: alleen op uitnodiging`,`File: 0<br>Status: does not officially exist<br>Access: by invitation only`)}</p>
@@ -682,12 +690,14 @@ eind(){
       <p class="klein" id="gedeeld" aria-live="polite"></p>
       <p class="slotregel">${T(`VERZAMEL · ONDERZOEK · ONTHUL`,`COLLECT · INVESTIGATE · UNCOVER`)}</p></div></div>`;
     $('tf').onsubmit=e=>{e.preventDefault();const m=$('tmail').value.trim();
+      tel('9 tester worden');
       location.href=mailto(T('[TESTER] Aanmelding Dossier Nul',`[TESTER] Dossier Nul sign-up`),T(`Hoi! Ik wil graag tester worden voor Dossier Nul.\n\nE-mail: ${m}\nGespeeld: De Kerstkluis\nTijd: ${tijd}\nHints: ${S.hints}`,`Hi! I would like to become a tester for Dossier Nul.\n\nE-mail: ${m}\nPlayed: The Christmas Vault\nTime: ${tijd}\nHints: ${S.hints}\nLanguage: English`)); // vast onderwerp en vaste regels: hier start later de automation op
       $('gemeld').innerHTML=T(`Verstuur het mailtje dat nu opengaat, dan kom je op de lijst. Gaat er niets open? Mail dan naar <b>${C.mail}</b>.`,`Send the e-mail that opens now and you will be on the list. Nothing opening? Write to <b>${C.mail}</b>.`)};
     $('deel').onclick=async()=>{const t=T('Ik heb De Kerstkluis gekraakt! Durf jij het ook? Aan het eind wacht een dossier dat officieel niet bestaat:',`I cracked The Christmas Vault! Do you dare to try? At the end, a file awaits that does not officially exist:`);
+      tel('gedeeld met vrienden');
       if(navigator.share){try{await navigator.share({title:document.title,text:t,url:link})}catch(e){}}
       else{try{await navigator.clipboard.writeText(t+' '+link);$('gedeeld').textContent=T('De tekst en de link zijn gekopieerd. Plak ze in een mail of berichtje.',`The text and the link have been copied. Paste them into an e-mail or message.`)}catch(e){$('gedeeld').textContent=T('Stuur deze link door: ','Send this link: ')+link}}};
-    $('terug').onclick=()=>history.back();window.scrollTo(0,0)});
+    $('terug').onclick=()=>history.back();window.scrollTo(0,0)})};
   $('again').onclick=()=>{S={step:0,max:0,start:0,end:0,hints:0,got:{},lang:S.lang};save();burst=false;render()};
   burst=true;putVideo('vid',C.video.eind);
 }
