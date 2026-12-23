@@ -218,10 +218,17 @@ details.vergeeld:not([open]){background:linear-gradient(180deg,transparent 49%,#
 .letter .klein{font-size:13px;text-align:center;opacity:.7;margin:6px 0 0}
 .letter h2{margin-top:0}.letter h2::after{margin:8px auto 0}
 .letter p{font-size:20px}
+#vid video{width:min(100%,calc(62dvh*9/16));aspect-ratio:9/16;max-height:none;margin:12px auto}
 .time{color:var(--ink2);font-size:17px;text-align:center;margin-top:14px;font-style:italic}
-.tussen{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;animation:fade .5s}
-.tussen video{width:100%;height:100%;max-height:none;object-fit:contain;margin:0;border-radius:0;box-shadow:none;background:#000}
-.tussen #skip{position:absolute;right:16px;bottom:max(20px,env(safe-area-inset-bottom));background:#0008;color:#f1e4c6;border-color:#f1e4c655;backdrop-filter:blur(4px)}
+.tussen{position:fixed;inset:0;z-index:50;background:#0b0805;overflow:hidden;animation:fade .5s}
+.tussen::before{content:"";position:absolute;inset:0;background:url(beelden/gloed.webp) center/cover}
+.tussen .wacht{position:absolute;z-index:1;left:0;right:0;bottom:max(84px,calc(env(safe-area-inset-bottom) + 70px));margin:0;text-align:center;color:#f1e4c6;font-style:italic;text-shadow:0 1px 6px #000;opacity:0;transition:opacity .3s}
+.tussen.laadt .wacht{opacity:1;transition-delay:.8s}
+.tussen .speel{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;white-space:nowrap}
+body.film main,body.film header,body.film #snow{visibility:hidden}
+body.film main *{animation-play-state:paused!important}
+.tussen video{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(100%,calc(100dvh*9/16));height:100%;max-height:none;object-fit:contain;margin:0;border-radius:0;box-shadow:0 0 60px #000;background:#0b0805}
+.tussen #skip{position:absolute;z-index:1;right:max(16px,calc(50% - 50dvh*9/16 + 16px));bottom:max(20px,env(safe-area-inset-bottom));background:#0008;color:#f1e4c6;border-color:#f1e4c655}
 @keyframes fade{from{opacity:0}}
 body.oncover header,body.oncover main{display:none}
 .cover{position:fixed;inset:0;z-index:40;display:flex;justify-content:center;overflow:hidden;background:#120c07}
@@ -243,6 +250,7 @@ body.oncover header,body.oncover main{display:none}
 .scene{position:relative;margin:-30px -26px 16px;overflow:hidden;border-radius:0;background:#120c07}
 @media(max-width:600px){.scene{margin:-24px -18px 14px}}
 .scene img{display:block;width:100%;height:min(66vh,620px);object-fit:cover;object-position:center 38%;animation:kb 24s ease-in-out infinite alternate}
+.scene img[src*="zolder"]{object-position:center 74%}
 .scene .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 20px 14px;background:linear-gradient(transparent,#0d0805e0)}
 .scene .room{color:#e4c47c;border-color:#e4c47c66}
 .scene h2{color:#f6ead0;text-shadow:0 2px 12px #000;margin:6px 0 0}
@@ -273,7 +281,7 @@ const C={
   afzender:'Liefs uit het hoge Noorden',
   // VIDEO EN GELUID: zet de bestanden in de map 'media' met precies deze namen.
   // Ontbreekt een bestand, dan slaat het spel het over (bij een hint verschijnt dan de geschreven hint).
-  video:{intro:'intro.mp4',brief:'brief.mp4',eind:'eind.mp4'},
+  video:{intro:'intro.mp4',brief:'brief.mp4',eind:'eind.mp4',brief2:'detective.mp4'},
   hintVideo:{deur:['hint-deur-1.mp4','hint-deur-2.mp4'],boom:['hint-boom-1.mp4','hint-boom-2.mp4'],keuken:['hint-keuken-1.mp4','hint-keuken-2.mp4'],
              radio:['hint-radio-1.mp4','hint-radio-2.mp4'],zolder:['hint-zolder-1.mp4','hint-zolder-2.mp4'],kluis:['hint-kluis-1.mp4','hint-kluis-2.mp4']},
   geluid:{muziek:'muziek.mp3',gevonden:'gevonden.mp3',kluis:'kluis-open.mp3'}
@@ -311,11 +319,17 @@ const seal=k=>`<img class="seal" src="beelden/${SF[k]}.webp" alt="">`;
 // ---- video en geluid ----
 const MEDIA='media/',known={};
 async function has(f){if(!f)return false;if(f in known)return known[f];try{const r=await fetch(MEDIA+f,{method:'HEAD'});known[f]=r.ok}catch(e){known[f]=false}return known[f]}
-const POSTER={'intro.mp4':'intro-poster.jpg','brief.mp4':'brief-poster.jpg'};
+const POSTER={'intro.mp4':'intro-poster.jpg','brief.mp4':'brief-poster.jpg','eind.mp4':'eind-poster.jpg'};for(let i=1;i<6;i++)POSTER[`tussen-${i}.mp4`]=`tussen-${i}-poster.jpg`;
 const vid=(f,auto)=>`<video controls playsinline preload="${auto?'auto':'metadata'}" ${auto?'autoplay':''} ${POSTER[f]?`poster="${MEDIA+POSTER[f]}"`:''} src="${MEDIA+esc(f)}"></video>`;
-// laad de volgende video alvast, zodat er geen zwart gat komt
-const vooruit={};function voorladen(f){if(!f||vooruit[f])return;has(f).then(ok=>{if(!ok)return;const v=document.createElement('video');v.preload='auto';v.muted=true;v.playsInline=true;v.src=MEDIA+f;v.load();vooruit[f]=v;if(POSTER[f])new Image().src=MEDIA+POSTER[f]})}
-async function putVideo(id,f){if(await has(f)){const el=$(id);if(el)el.innerHTML=vid(f)}}
+// haal een video helemaal op voordat hij nodig is; afspelen gaat dan uit het geheugen en hapert niet
+const films={};
+function voorladen(f){if(!f)return null;if(films[f])return films[f];
+  const o=films[f]={url:null,weg:false,stop:new AbortController()};
+  if(POSTER[f])new Image().src=MEDIA+POSTER[f];
+  o.klaar=fetch(MEDIA+f,{signal:o.stop.signal}).then(r=>{if(r.status===404)o.weg=true;if(!r.ok)throw 0;return r.blob()}).then(b=>{o.url=URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}).catch(()=>{if(films[f]===o)delete films[f]});
+  return o}
+function vrijgeven(f){const o=films[f];if(!o||f===C.video.eind)return;delete films[f];if(o.url)setTimeout(()=>URL.revokeObjectURL(o.url),3000);else o.stop.abort()}
+async function putVideo(id,f){if(await has(f)){const el=$(id);if(el){el.innerHTML=vid(f);const o=films[f];if(o&&o.url)el.firstElementChild.src=o.url}}}
 let mus=null,musOn=S.mus!==false,busy=0,opened=false;
 async function initMusic(){if(!await has(C.geluid.muziek))return;mus=new Audio(MEDIA+C.geluid.muziek);mus.loop=true;mus.volume=.3;
   const b=$('mus');b.hidden=false;b.onclick=()=>{musOn=!musOn;S.mus=musOn;save();sync()};sync()}
@@ -341,20 +355,30 @@ function zakOpen(){const n=ZAK.filter(([k])=>S.got[k]).length;const d=document.c
 function dots(){zakKnop();$('dots').innerHTML=steps.slice(1,7).map((_,i)=>`<i class="${S.step>i+1?'on':''}"></i>`).join('')}
 // tussenfilmpje bij de eerste keer dat je een nieuwe kamer binnenkomt (tussen-1.mp4 = voordeur -> woonkamer, ... tussen-5.mp4 = zolder -> kelder)
 function go(n){const first=n>(S.max||0);stopMorse();if(first&&n>=2&&n<=6)interlude(`tussen-${n-1}.mp4`,()=>show(n));else show(n)}
-let laden=0;
-async function interlude(f,done){
-  laden++;const ok=await has(f);laden--;
-  if(!ok)return done();
-  const vorige=document.querySelector('.tussen');
+function interlude(f,done){
+  if(!f)return done();
+  const o=voorladen(f),vorige=document.querySelector('.tussen');
   const d=document.createElement('div');d.className='tussen';if(vorige)d.style.animation='none';
-  d.innerHTML=`${vid(f,true)}<button class="ghost" id="skip">Overslaan ›</button>`;document.body.appendChild(d);
-  const v=d.querySelector('video');v.removeAttribute('controls');
+  d.innerHTML=`<video playsinline preload="auto" ${POSTER[f]?`poster="${MEDIA+POSTER[f]}"`:''}></video><p class="wacht">Even geduld, het filmpje wordt geladen…</p><button class="ghost" id="skip">Overslaan ›</button>`;
+  document.body.appendChild(d);
+  const v=d.querySelector('video');let gone=false;
+  setTimeout(()=>{if(!gone)document.body.classList.add('film')},600);
   if(vorige){d.style.opacity='0';let klaar=false;const wissel=()=>{if(klaar)return;klaar=true;d.style.opacity='';vorige.remove()};
     v.addEventListener('playing',wissel,{once:true});setTimeout(wissel,2500)}
-  let gone=false;const end=()=>{if(gone)return;gone=true;v.pause();done();const weg=()=>{if(laden>0)return setTimeout(weg,100);d.remove()};setTimeout(weg,700)};
-  v.onended=end;d.querySelector('#skip').onclick=end;v.play().catch(()=>{v.setAttribute('controls','')});
+  const end=()=>{if(gone)return;gone=true;v.pause();done();vrijgeven(f);
+    if([...document.querySelectorAll('.tussen')].some(x=>x!==d))return; // er volgt meteen nog een filmpje, dat neemt het over
+    document.body.classList.remove('film');setTimeout(()=>d.remove(),700)};
+  v.onended=end;d.querySelector('#skip').onclick=end;
+  const start=src=>{if(gone)return;d.classList.remove('laadt');v.onerror=end;v.src=src;
+    v.play().catch(()=>{if(gone||d.querySelector('.speel'))return;
+      const b=document.createElement('button');b.className='go speel';b.textContent='Speel het filmpje';b.onclick=()=>{b.remove();v.play().catch(()=>{})};d.appendChild(b)})};
+  if(o.url)return start(o.url);
+  d.classList.add('laadt');
+  Promise.race([o.klaar,new Promise(r=>setTimeout(r,8000))]).then(()=>{
+    if(gone)return;if(o.url)return start(o.url);if(o.weg)return end();
+    o.stop.abort();start(MEDIA+f)}); // trage verbinding: dan toch rechtstreeks afspelen
 }
-function show(n){S.step=n;S.max=Math.max(S.max||0,n);if(n===1&&!S.start)S.start=Date.now();if(n===7&&!S.end){S.end=Date.now();sfx('kluis')}busy=0;save();render();sync();window.scrollTo(0,0)}
+function show(n){S.step=n;S.max=Math.max(S.max||0,n);if(n===1&&!S.start)S.start=Date.now();if(n===7&&!S.end)S.end=Date.now();busy=0;save();render();sync();window.scrollTo(0,0);if(n>=1&&n<=6)voorladen(n<6?`tussen-${n}.mp4`:C.video.eind)}
 
 function hints(list,room){
   let i=0,wait=false;const au=C.hintVideo[steps[S.step]]||[];
@@ -387,10 +411,11 @@ intro(){
     c.innerHTML=`<div class="cover-in"><img src="beelden/cover.webp" alt="Een kerstpakket van het Noordpool Postkantoor op een oud bureau, met postzegels, lakzegels, een loep en een sleutel">
       <div class="cover-voet"><button class="go" id="open">${S.start?'Verder spelen':'Er is post voor je'}</button>${S.start?'<button class="opnieuw" id="opnieuw">of begin opnieuw</button>':''}</div></div>`;
     document.body.appendChild(c);
+    if(!S.start){voorladen(C.video.intro).klaar.then(()=>voorladen(C.video.brief))}
     const open=()=>{if(opened)return;opened=true;
       const weg=()=>{c.remove();document.body.classList.remove('oncover')};
       if(S.start){weg();go(Math.max(1,S.max||0))}
-      else{interlude(C.video.intro,()=>interlude(C.video.brief,()=>{render();sync()}));voorladen(C.video.brief);setTimeout(weg,400)}};
+      else{interlude(C.video.intro,()=>interlude(C.video.brief,()=>{render();sync()}));setTimeout(weg,400)}};
     $('open').onclick=open;c.querySelector('img').onclick=open;
     if($('opnieuw'))$('opnieuw').onclick=()=>{if(!confirm('Opnieuw beginnen? Je voortgang in dit spel gaat dan verloren.'))return;S={step:0,max:0,start:0,end:0,hints:0,got:{}};save();c.remove();R.intro()};
     return;
@@ -450,8 +475,9 @@ keuken(){
   const N=9,MAX=3;let pos,cand,left,log,pick,beam,heavy;
   const fresh=()=>{heavy=Math.floor(Math.random()*N);pos=Array(N).fill(0);cand=[...Array(N).keys()];left=MAX;log=[];pick=false;beam=0};fresh();
   const h=hints(['Leg op beide schalen evenveel mannetjes. Is de weegschaal in evenwicht? Dan zit het muntje in een mannetje dat nog op tafel ligt.','Begin met 4 mannetjes links en 4 rechts. Kijk welke kant zakt, en ga met die groep verder.'],'de peperkoekmannetjes');
-  app.innerHTML=`${scene('keuken','De keuken van het postkantoor: een oude koperen weegschaal en een bord met negen peperkoekmannetjes op een houten tafel, naast een deegroller en een handgeschreven recept','Dossier II · De keuken','Het gouden muntje')}
+  app.innerHTML=`${scene('keuken','De keuken van het postkantoor: een oude koperen weegschaal en een bord met negen peperkoekmannetjes op een houten tafel, met sneeuwuil Vlokje ernaast, naast een deegroller en een handgeschreven recept','Dossier II · De keuken','Het gouden muntje')}
   <p class="verhaal">Het ruikt naar kaneel in de keuken van het postkantoor. Op tafel liggen negen versgebakken peperkoekmannetjes. In één ervan is een gouden muntje meegebakken, en dat mannetje is <b>een heel klein beetje zwaarder</b>.</p>
+  ${S.got.ster?'<p class="lead">Vlokje heeft je briefje veilig in je postzak gestopt. Tik bovenaan op het rode zegel om het terug te lezen.</p>':''}
   <div class="taak"><p>Zoek het zware mannetje met de oude weegschaal. Je mag maar <b>drie keer wegen</b>!</p></div>
   <div class="weegbak"><div class="scale weegfoto" id="beam" data-s="0">
     <img class="s0" src="beelden/weeg-recht.webp" alt=""><img class="sL" src="beelden/weeg-links.webp" alt=""><img class="sR" src="beelden/weeg-rechts.webp" alt="">
@@ -506,7 +532,7 @@ keuken(){
 
 radio(){
   const h=hints(['Kort piepje = punt, lang piepje = streep. Na elke letter is er een korte stilte, na het hele woord een lange.',`Het woord heeft ${C.morse.length} letters en heeft met het weer te maken. Zet de radio op "langzaam" en schrijf mee op papier.`],'de radio');
-  app.innerHTML=`${scene('werkkamer','De werkkamer van de postmeester: een oude houten radio met een gloeiend lampje op een eikenhouten bureau, een seinsleutel, brieven met lakzegels, een olielamp en aan de muur een vergeeld briefje met morsetekens','Dossier III · De werkkamer','De oude radio')}
+  app.innerHTML=`${scene('werkkamer','De werkkamer van de postmeester: een oude houten radio met een gloeiend lampje op een eikenhouten bureau, een seinsleutel, brieven met lakzegels, een olielamp en aan de muur een vergeeld briefje met morsetekens. Sneeuwuil Vlokje zit op het bureau.','Dossier III · De werkkamer','De oude radio')}
   <p class="verhaal">Op het bureau van de postmeester staat een oude radio. Uit de luidspreker komt een vreemd gepiep en het lampje knippert mee. Iemand probeert een bericht te sturen…</p>
   <div class="taak"><p>Zet de radio aan, luister naar het gepiep en ontcijfer het woord.</p></div>
   <div class="weegbak"><div class="radiofoto" id="radiofoto" style="--lx:62.6%;--ly:70.7%;--lr:6%"><img src="beelden/radio.webp" alt="De oude houten radio van de postmeester, met een stoffen luidspreker, een koperen afstemschaal en een klein oranje lampje"><span id="lamp"></span></div></div>
@@ -527,7 +553,7 @@ zolder(){
   const names=['?','Pim','Saar','Joep','Fien'],sol=[3,4,1,2];let s=S.sok2||[0,0,0,0];
   const cols=['#9e1b24','#1f5e43','#b8892f','#2f4d7a'];
   const h=hints(['Begin bij Saar: zij hangt op de laatste plek, helemaal rechts.','Fien en Pim hangen vlak naast elkaar, en Fien hangt <b>links</b> van Pim: eerst Fien, dan Pim. Dat kan op plek 1 en 2, of op plek 2 en 3.','Hangen Fien en Pim op plek 1 en 2, dan moet Joep op plek 3, naast Pim. Dat mag niet. Dus hangen Fien en Pim op plek 2 en 3, en Joep op plek 1.'],'de kerstsokken');
-  app.innerHTML=`${scene('zolder','De zolder van het postkantoor: onder het schuine dak hangen vier gebreide kerstsokken in rood, groen, goud en blauw aan een oude schoorsteenmantel, en op de vloer liggen vier lege naamkaartjes','Dossier IV · De zolder','De vier kerstsokken')}
+  app.innerHTML=`${scene('zolder','De zolder van het postkantoor: onder het schuine dak hangen vier gebreide kerstsokken in rood, groen, goud en blauw aan een oude schoorsteenmantel, en op de vloer liggen vier lege naamkaartjes. Sneeuwuil Vlokje zit op een postzak.','Dossier IV · De zolder','De vier kerstsokken')}
   <p class="verhaal">Op zolder ligt de oude schoorsteenmantel met vier kerstsokken van de elfjes Pim, Saar, Joep en Fien. Maar de naamkaartjes zijn eraf gevallen!</p>
   <div class="taak"><p>Welke sok is van wie? Gebruik de drie aanwijzingen op het briefje.</p></div>
   <div class="vergeeld vast"><p class="vtitel">Op het briefje bij de schoorsteen staat:</p><p class="vnoot">Links en rechts zoals jij naar de sokken kijkt.</p><ol class="clues">
@@ -559,9 +585,9 @@ zolder(){
 },
 
 kluis(){
-  const w=[0,0,0,0];
+  const w=[0,0,0,0];let open=false;
   const h=hints(['Elk briefje heeft een lakzegel én een cijfer.','Kijk naar het zegel boven elk wiel.'],'de kluis');
-  app.innerHTML=`${scene('kelder','De kelder van het postkantoor: een gewelfde bakstenen kelder met een groen-koperen kluis met vier draaiwielen, en een tafeltje met een lantaarn en vier verzegelde brieven','Laatste dossier · De kelder','De kluis')}
+  app.innerHTML=`${scene('kelder','De kelder van het postkantoor: een gewelfde bakstenen kelder met een groen-koperen kluis met vier draaiwielen, en een tafeltje met een lantaarn en vier verzegelde brieven. Sneeuwuil Vlokje zit op de trappaal.','Laatste dossier · De kelder','De kluis')}
   <p class="verhaal">Daar is hij dan: de groen-koperen kluis van het Noordpool Postkantoor. Je legt je vier verzegelde briefjes op tafel…</p>
   <div class="taak"><p>Zet elk wiel op het juiste cijfer en open de kluis.</p></div>
   <div class="notes">${['ster','bel','bal','sok'].map(k=>`<div class="note">${seal(k)}<b>${S.got[k]?D[k]:'?'}</b></div>`).join('')}</div>
@@ -570,7 +596,7 @@ kluis(){
   <div class="msg" id="msg"></div>${h.html}`;
   h.bind();
   document.querySelector('.wheels').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;w[i]=(w[i]+ +b.dataset.d+10)%10;$('w'+i).textContent=w[i]};
-  $('open').onclick=()=>{if(w.every((x,i)=>x===D[WIELEN[i]]))go(7);else wrong($('safe'),'Klik… klik… nee, nog niet goed.')};
+  $('open').onclick=()=>{if(w.every((x,i)=>x===D[WIELEN[i]])){if(open)return;open=true;if(!S.end)S.end=Date.now();save();stopMorse();sfx('kluis');setTimeout(()=>interlude(C.video.eind,()=>show(7)),900)}else wrong($('safe'),'Klik… klik… nee, nog niet goed.')};
 },
 
 eind(){
@@ -585,7 +611,9 @@ eind(){
     <button class="envelop" id="env" aria-label="Open de tweede brief">${seal('bal')}<span>Tik om te openen</span></button>
   </div>
   <div class="row" style="justify-content:center"><button class="ghost" id="again">Opnieuw beginnen</button></div>`;
-  $('env').onclick=()=>{const link=location.origin+location.pathname;
+  voorladen(C.video.brief2);
+  // eerst de detective, daarna gaat de brief open
+  $('env').onclick=()=>interlude(C.video.brief2,()=>{const link=location.origin+location.pathname;
     $('extra').innerHTML=`<div class="letter tester">${seal('bal')}<h2>Psst… nog één ding</h2>
       <p>Vond je dit leuk? Er komen nog meer escape rooms aan. Voordat ze echt online gaan, zoeken we <b>testers</b>: mensen die ze als eerste mogen spelen en eerlijk vertellen wat ze ervan vinden.</p>
       <p>Doe je mee? En ken je nog meer puzzelaars? Hoe meer testers, hoe beter de spellen worden.</p>
@@ -601,7 +629,7 @@ eind(){
     $('deel').onclick=async()=>{const t='Ik heb De Kerstkluis gekraakt! Speel hem ook, en schrijf je in als tester voor de volgende escape rooms:';
       if(navigator.share){try{await navigator.share({title:'De Kerstkluis',text:t,url:link})}catch(e){}}
       else window.open('https://wa.me/?text='+encodeURIComponent(t+' '+link),'_blank','noopener')};
-    $('extra').scrollIntoView({behavior:'smooth',block:'start'})};
+    $('extra').scrollIntoView({behavior:'smooth',block:'start'})});
   $('again').onclick=()=>{S={step:0,max:0,start:0,end:0,hints:0,got:{}};save();burst=false;render()};
   burst=true;putVideo('vid',C.video.eind);
 }
@@ -640,7 +668,7 @@ let fl=[],burst=false;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;fl=Array.from({length:Math.round(innerWidth/9)},()=>mk(Math.random()*cv.height))}
 function mk(y){return{x:Math.random()*cv.width,y,r:(Math.random()*2.2+.8)*devicePixelRatio,v:(Math.random()*.6+.3)*devicePixelRatio,s:Math.random()*6}}
-function tick(t){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#ffffffcc';
+function tick(t){if(document.body.classList.contains('film')){requestAnimationFrame(tick);return}cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#ffffffcc';
   if(burst&&fl.length<innerWidth/3)for(let k=0;k<4;k++)fl.push(mk(-10));
   for(const f of fl){f.y+=f.v*(burst?1.6:1);f.x+=Math.sin(t/1400+f.s)*.4;if(f.y>cv.height+5){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
   if(!still)requestAnimationFrame(tick)}
